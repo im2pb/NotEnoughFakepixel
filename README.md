@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (67.8%)](https://progress-bar.xyz/67/?scale=100&width=350&progress_color=338b33) `145/214 features`
+![1.21 port progress (69.2%)](https://progress-bar.xyz/69/?scale=100&width=350&progress_color=338b33) `148/214 features`
 
 <!-- port-progress:end -->
 
@@ -189,9 +189,9 @@ See the [LICENSE](LICENSE) file for details.
 | Floor 7 | Hide terminal tooltips | X | X |
 | Floor 7 | First Device Solver | X | X |
 | Floor 7 | Third Device Solver | X | X |
-| Master Mode 7 | M7 dragon highlight | X |  |
-| Master Mode 7 | M7 relic waypoints | X |  |
-| Master Mode 7 | Dragon statue distance boxes | X |  |
+| Master Mode 7 | M7 dragon highlight | X | X |
+| Master Mode 7 | M7 relic waypoints | X | X |
+| Master Mode 7 | Dragon statue distance boxes | X | X |
 | Puzzle Solvers | Creeper Solver | X | X |
 | Puzzle Solvers | Water Solver | X | X |
 
