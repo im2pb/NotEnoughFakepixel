@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SpiritLeapScreen;
+import com.nef.notenoughfakepixel.features.skyblock.qol.VisualCooldowns;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import com.nef.notenoughfakepixel.utils.EntityGlow;
 import net.minecraft.client.MinecraftClient;
@@ -17,10 +18,23 @@ import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecraftClient.class)
 abstract class MinecraftClientMixin {
+    @Inject(method = "doItemUse", at = @At("HEAD"))
+    private void nef$trackCooldownUse(CallbackInfo callback) {
+        VisualCooldowns.INSTANCE.recordUse(((MinecraftClient) (Object) this).player);
+    }
+
+    @Inject(method = "doAttack", at = @At("HEAD"))
+    private void nef$trackCooldownAttack(CallbackInfoReturnable<Boolean> callback) {
+        VisualCooldowns.INSTANCE.recordUse(((MinecraftClient) (Object) this).player);
+    }
+
     @ModifyReturnValue(method = "hasOutline", at = @At("RETURN"))
     private boolean nef$hasEntityGlow(boolean vanilla, Entity entity) {
         return vanilla || EntityGlow.color(entity) != null;

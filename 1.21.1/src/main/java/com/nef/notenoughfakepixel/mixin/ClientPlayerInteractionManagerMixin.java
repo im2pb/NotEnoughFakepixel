@@ -13,6 +13,7 @@ import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.GiftWaypoints;
 import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
+import com.nef.notenoughfakepixel.features.skyblock.qol.EnderNodesHighlighter;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import net.minecraft.client.MinecraftClient;
@@ -110,5 +111,10 @@ abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
     private void nef$checkDeviceButtonAttack(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> callback) {
         if (FirstDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), pos)) callback.setReturnValue(false);
+    }
+
+    @Inject(method = "breakBlock", at = @At("RETURN"))
+    private void nef$clearMinedEnderNode(BlockPos pos, CallbackInfoReturnable<Boolean> callback) {
+        if (callback.getReturnValueZ()) EnderNodesHighlighter.INSTANCE.mined(pos);
     }
 }

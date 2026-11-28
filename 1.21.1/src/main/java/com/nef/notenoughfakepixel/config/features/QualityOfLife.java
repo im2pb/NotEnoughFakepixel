@@ -40,7 +40,7 @@ public class QualityOfLife {
     public boolean qolMiddleClickChests = false;
 
     @Expose
-    @ConfigOption(name = "Visual Cooldowns", desc = "Use weapon durability as a cooldown timer")
+    @ConfigOption(name = "Visual Cooldowns", desc = "Show item icons and countdowns on the HUD when the server reports a cooldown.")
     @ConfigEditorBoolean
     public boolean qolVisualCooldowns = true;
 

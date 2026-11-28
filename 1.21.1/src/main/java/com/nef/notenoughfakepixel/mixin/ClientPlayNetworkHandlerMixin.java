@@ -17,6 +17,7 @@ import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerAlerts;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.VoidgloomBeacons;
 import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
+import com.nef.notenoughfakepixel.features.skyblock.qol.EnderNodesHighlighter;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -93,6 +94,7 @@ abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "onParticle", at = @At("RETURN"))
     private void nef$observeParticle(ParticleS2CPacket packet, CallbackInfo callback) {
         var client = MinecraftClient.getInstance();
+        EnderNodesHighlighter.INSTANCE.observeParticle(client, packet);
         FishingAlert.INSTANCE.observeParticle(client, packet);
         if (DianaContext.active()) {
             DianaBurrows.INSTANCE.observeParticle(client, packet);

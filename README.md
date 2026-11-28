@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (73.8%)](https://progress-bar.xyz/73/?scale=100&width=350&progress_color=338b33) `158/214 features`
+![1.21 port progress (74.8%)](https://progress-bar.xyz/74/?scale=100&width=350&progress_color=338b33) `160/214 features`
 
 <!-- port-progress:end -->
 
@@ -93,8 +93,8 @@ See the [LICENSE](LICENSE) file for details.
 | General | Wardrobe key shortcut | X | X |
 | General | Equipment key shortcut | X | X |
 | General | Hide players close to NPCs | X | X |
-| General | Show Ender Nodes | X |  |
-| General | Visual item cooldowns | X |  |
+| General | Show Ender Nodes | X | X |
+| General | Visual item cooldowns | X | X |
 | General | Disable Enderman teleporting | X | X |
 | General | Full block buttons | X | X |
 | General | Highlight active wardrobe slot | X | X |
