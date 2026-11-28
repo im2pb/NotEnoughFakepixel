@@ -86,18 +86,18 @@ public class Dungeons {
         public boolean dungeonsMuteIrrelevantMessages = true;
 
         @Expose
-        @ConfigOption(name = "Salvage Items Saver", desc = "Prevent salvaging important and legendary+ items")
+        @ConfigOption(name = "Salvage Items Saver", desc = "Block salvage when the batch includes a starred, important, or Legendary-or-higher item.")
         @ConfigEditorBoolean
         public boolean dungeonsSalvageItemsPrevention = true;
 
         @Expose
-        @ConfigOption(name = "Show Correct Livid", desc = "Show the correct Livid")
+        @ConfigOption(name = "Show Correct Livid", desc = "Highlight the real Livid and hide decoy nameplates on F5 and M5.")
         @ConfigEditorBoolean
         public boolean dungeonsLividFinder = true;
 
         @Expose
-        @ConfigOption(name = "Livid Display", desc = "Display style for Livid")
-        @ConfigEditorDropdown(values = {"Box", "Outline"})
+        @ConfigOption(name = "Livid Display", desc = "Choose whether to draw a tracer with the glowing outline.")
+        @ConfigEditorDropdown(values = {"Glow + Tracer", "Glow Only"})
         public int dungeonsLividFinderRender = 0;
 
         @Expose

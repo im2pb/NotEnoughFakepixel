@@ -1,6 +1,7 @@
 package com.nef.notenoughfakepixel.mixin;
 
 import com.nef.notenoughfakepixel.config.ClientConfig;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.LividFinder;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.HidePlayersNearNpcs;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -21,6 +22,7 @@ abstract class EntityRenderDispatcherMixin {
                                       MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo callback) {
         if ((entity instanceof FallingBlockEntity && ClientConfig.configuration().qol.visualTweaks.qolHideFallingBlocks)
                 || (entity instanceof LightningEntity && CombatVisuals.hideLightning(entity.getWorld()))
+                || LividFinder.INSTANCE.hidesDecoyLabel(entity)
                 || HidePlayersNearNpcs.INSTANCE.hidden(entity)) {
             callback.cancel();
         }

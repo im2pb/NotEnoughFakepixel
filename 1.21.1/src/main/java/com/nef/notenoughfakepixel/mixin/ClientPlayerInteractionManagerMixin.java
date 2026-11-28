@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.ThirdDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
@@ -41,7 +42,7 @@ abstract class ClientPlayerInteractionManagerMixin {
                 || TerminalSolver.INSTANCE.blocksClick(client, syncId, slotId, action)) return;
 
         var click = SlotLocking.INSTANCE.checkClick(syncId, slotId, button, action, player);
-        if (click != null) {
+        if (click != null && (player != client.player || !SalvageProtection.blocksClick(client, syncId, click.slotId()))) {
             original.call(syncId, click.slotId(), click.button(), click.action(), player);
             PagedMenuTracker.slotClicked(client, syncId, click.slotId());
         }

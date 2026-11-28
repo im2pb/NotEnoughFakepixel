@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (69.2%)](https://progress-bar.xyz/69/?scale=100&width=350&progress_color=338b33) `148/214 features`
+![1.21 port progress (70.6%)](https://progress-bar.xyz/70/?scale=100&width=350&progress_color=338b33) `151/214 features`
 
 <!-- port-progress:end -->
 
@@ -107,7 +107,7 @@ See the [LICENSE](LICENSE) file for details.
 | General | Wardrobe slot shortcuts | X | X |
 | General | Island, Hub, and Dungeon Hub warp shortcuts | X | X |
 | General | Drinking animation fixes | X | X |
-| General | Salvage protection by item rarity | X |  |
+| General | Salvage protection by item rarity | X | X |
 | General | Admin item tooltip tags | X |  |
 | General | Stacking enchantment counters | X |  |
 | General | Dark Auction timer | X | X |
@@ -169,8 +169,8 @@ See the [LICENSE](LICENSE) file for details.
 | General | Secret overlay | X |  |
 | General | Wither and Blood key tracers | X |  |
 | General | Mute irrelevant dungeon messages | X |  |
-| General | Dungeon salvage protection | X |  |
-| General | Correct Livid finder | X |  |
+| General | Dungeon salvage protection | X | X |
+| General | Correct Livid finder | X | X |
 | General | Highlight opened Croesus chests | X | X |
 | General | Spirit Leap announcements | X |  |
 | General | S notifier | X |  |
