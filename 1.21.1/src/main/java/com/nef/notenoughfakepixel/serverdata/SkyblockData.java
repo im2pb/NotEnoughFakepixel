@@ -168,7 +168,7 @@ public final class SkyblockData {
         currentServerId = tabList.serverId();
         currentArea = tabList.area();
         sandbox = tabList.sandbox();
-        if (tabList.mayor() != null) currentMayor = tabList.mayor();
+        observeMayor(tabList.mayor());
         dungeonRunStats = tabList.dungeonStats();
         mithrilPowder = tabList.mithril();
         gemstonePowder = tabList.gemstone();
@@ -181,6 +181,10 @@ public final class SkyblockData {
         } else {
             clearGardenData();
         }
+    }
+
+    static void observeMayor(Mayor mayor) {
+        if (mayor != null) currentMayor = mayor;
     }
 
     static void clearWorldData() {

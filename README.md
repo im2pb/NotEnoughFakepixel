@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (61.7%)](https://progress-bar.xyz/61/?scale=100&width=350&progress_color=338b33) `132/214 features`
+![1.21 port progress (67.8%)](https://progress-bar.xyz/67/?scale=100&width=350&progress_color=338b33) `145/214 features`
 
 <!-- port-progress:end -->
 
@@ -259,19 +259,19 @@ See the [LICENSE](LICENSE) file for details.
 
 | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- |
-| Burrow guess | X |  |
-| Warp keybind | X |  |
-| Burrow waypoints | X |  |
-| Gaia construct helper | X |  |
-| Siamese Lynx helper | X |  |
-| Minos Inquisitor party chat & waypoint | X |  |
-| Inquisitor Outline | X |  |
-| Burrow guess tracer | X |  |
-| Burrow waypoint labels and tracers | X |  |
-| Warp helper | X |  |
-| Diana waypoint sounds | X |  |
-| Mute Diana explosion sounds | X |  |
-| Hide Ancestral Spade cooldown messages | X |  |
+| Burrow guess | X | X |
+| Warp keybind | X | X |
+| Burrow waypoints | X | X |
+| Gaia construct helper | X | X |
+| Siamese Lynx helper | X | X |
+| Minos Inquisitor party chat & waypoint | X | X |
+| Inquisitor Outline | X | X |
+| Burrow guess tracer | X | X |
+| Burrow waypoint labels and tracers | X | X |
+| Warp helper | X | X |
+| Diana waypoint sounds | X | X |
+| Mute Diana explosion sounds | X | X |
+| Hide Ancestral Spade cooldown messages | X | X |
 
 ### Slayers
 

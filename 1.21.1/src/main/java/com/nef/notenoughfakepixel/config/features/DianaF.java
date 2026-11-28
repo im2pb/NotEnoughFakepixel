@@ -2,18 +2,19 @@ package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
 
 public class DianaF {
 
     @Expose
-    @ConfigOption(name = "Minos Inquisitor Alert", desc = "Alert when Minos Inquisitor is dug")
+    @ConfigOption(name = "Minos Inquisitor Alert", desc = "Announce your own Inquisitor digs in party chat and mark party reports in the same Hub")
     @ConfigEditorBoolean
     public boolean dianaMinosInquisitorAlert = true;
 
     @Expose
-    @ConfigOption(name = "Minos Inquisitor Outline", desc = "Outline Minos Inquisitors (the outline color is linked to starred mobs color)")
+    @ConfigOption(name = "Minos Inquisitor Outline", desc = "Highlight Minos Inquisitors with a colored glow")
     @ConfigEditorBoolean
     public boolean dianaMinosInquisitorOutline = true;
 
@@ -23,17 +24,17 @@ public class DianaF {
     public String dianaInqOutlineColor = "0:100:0:255:255";
 
     @Expose
-    @ConfigOption(name = "Waypoint Sounds", desc = "Enable sounds for waypoint creation")
+    @ConfigOption(name = "Diana Waypoint Sounds", desc = "Play a sound when a burrow is first detected")
     @ConfigEditorBoolean
     public boolean dianaWaypointSounds = true;
 
     @Expose
-    @ConfigOption(name = "Disable Explosion Sounds", desc = "Disable burrow digging explosion sounds")
+    @ConfigOption(name = "Mute Diana Explosion Sounds", desc = "Mute the explosion sound used when digging up a burrow")
     @ConfigEditorBoolean
     public boolean dianaDisableDianaExplosionSounds = false;
 
     @Expose
-    @ConfigOption(name = "Disable Ancestral Spade Cooldown Message", desc = "Mute Ancestral Spade cooldown message")
+    @ConfigOption(name = "Hide Ancestral Spade Cooldown Messages", desc = "Hide cooldown messages after using the Ancestral Spade")
     @ConfigEditorBoolean
     public boolean dianaCancelCooldownSpadeMessage = true;
 
@@ -53,7 +54,7 @@ public class DianaF {
             public boolean dianaBurrowGuess = true;
 
             @Expose
-            @ConfigOption(name = "Show Tracer to Burrow Guess", desc = "Draws tracer to burrow guess")
+            @ConfigOption(name = "Burrow Guess Tracer", desc = "Draw a line from the crosshair to the estimated burrow")
             @ConfigEditorBoolean
             public boolean dianaTracerBurrowGuess = true;
 
@@ -63,7 +64,7 @@ public class DianaF {
             public String dianaGuessBurrowTracerColor = "0:100:0:255:255";
 
             @Expose
-            @ConfigOption(name = "Warp helper", desc = "Show the closest warp to the guess")
+            @ConfigOption(name = "Warp Helper", desc = "Show the closest enabled warp when it gets you nearer to the estimated burrow")
             @ConfigEditorBoolean
             public boolean dianaWarpHelper = true;
 
@@ -73,7 +74,7 @@ public class DianaF {
             public int warpKeybind = GLFW.GLFW_KEY_H;
 
             @Expose
-            @ConfigOption(name = "Warp helper scale", desc = "Scale of the warp text")
+            @ConfigOption(name = "Warp Helper Scale", desc = "Scale of the warp text")
             @ConfigEditorSlider(minValue = 1.0f, maxValue = 5.0f, minStep = 0.1f)
             public float warpHelperScale = 1.0f;
 
@@ -108,7 +109,7 @@ public class DianaF {
             public String dianaEmptyBurrowColor = "0:100:0:255:255";
 
             @Expose
-            @ConfigOption(name = "Show Labels on Waypoints", desc = "Show labels on burrow waypoints")
+            @ConfigOption(name = "Burrow Waypoint Labels", desc = "Show labels on burrows and Inquisitor waypoints")
             @ConfigEditorBoolean
             public boolean dianaShowLabelsWaypoints = true;
 
@@ -118,7 +119,7 @@ public class DianaF {
             public String dianaMobBurrowColor = "0:255:255:255:255";
 
             @Expose
-            @ConfigOption(name = "Show Tracers on Waypoints", desc = "Show tracers on burrow waypoints")
+            @ConfigOption(name = "Burrow Waypoint Tracers", desc = "Draw lines from the crosshair to burrows and Inquisitor waypoints")
             @ConfigEditorBoolean
             public boolean dianaShowTracersWaypoints = true;
 
@@ -129,6 +130,11 @@ public class DianaF {
 
             @Expose
             public Position warpHelperPos = new Position(10, 10, false, true);
+
+            @ConfigOption(name = "Edit Warp Helper Position", desc = "Move the Diana warp prompt on the HUD")
+            @ConfigEditorButton(buttonText = "Edit")
+            public transient Runnable editWarpHelperPosition = () -> DianaBurrows.editWarpPosition(warpHelperPos,
+                    warpHelperScale, position -> warpHelperPos = position);
     }
 
     public static class MobSettings {

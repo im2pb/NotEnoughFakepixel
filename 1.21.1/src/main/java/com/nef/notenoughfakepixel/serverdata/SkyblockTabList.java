@@ -55,6 +55,7 @@ record SkyblockTabList(
         boolean dungeon = false;
         boolean hasArea = false;
         Mayor mayor = null;
+        Mayor electionWinner = null;
         int mithril = 0;
         int gemstone = 0;
         double secretPercent = -1;
@@ -109,7 +110,10 @@ record SkyblockTabList(
                     }
                 }
                 if (label.equals("Winner") || label.equals("Current Mayor")) {
-                    mayor = Mayor.fromName(value);
+                    if (!value.isEmpty()) {
+                        if (label.equals("Current Mayor")) mayor = Mayor.fromName(value);
+                        else electionWinner = Mayor.fromName(value);
+                    }
                     gardenSection = GardenSection.NONE;
                     readingCommissions = false;
                     continue;
@@ -165,7 +169,7 @@ record SkyblockTabList(
         }
         Location location = dungeon ? Location.DUNGEON : Location.fromServerId(serverId);
         boolean sandbox = serverId.toLowerCase(Locale.ROOT).contains("_sandbox");
-        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor, mithril, gemstone,
+        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, mithril, gemstone,
                 List.copyOf(commissions), pests, visitors, milestones,
                 location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts) : DungeonRunStats.EMPTY);
     }

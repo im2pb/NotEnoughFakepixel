@@ -83,7 +83,7 @@ abstract class ClientPlayerInteractionManagerMixin {
     private void nef$recordItemUse(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
         CombatVisuals.recordItemUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
-        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), null);
+        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, null);
     }
 
     @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true)
@@ -95,7 +95,7 @@ abstract class ClientPlayerInteractionManagerMixin {
         }
         CombatVisuals.recordItemUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
-        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hit.getBlockPos());
+        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, hit.getBlockPos());
     }
 
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)

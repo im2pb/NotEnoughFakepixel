@@ -5,6 +5,7 @@ import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerAlerts;
 import com.nef.notenoughfakepixel.serverdata.SkyblockSidebar.SlayerPhase;
 import com.nef.notenoughfakepixel.utils.SkyblockItemData;
 import com.nef.notenoughfakepixel.variables.Gamemode;
+import com.nef.notenoughfakepixel.variables.Mayor;
 import com.nef.notenoughfakepixel.variables.Slayer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -12,10 +13,12 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
 import java.util.regex.Matcher;
@@ -25,6 +28,7 @@ import java.util.regex.Pattern;
 public final class SkyblockDataTracker implements ClientModInitializer {
     private static final int TAB_INTERVAL = 20;
     private static final String PROFILE_PREFIX = "You are playing on profile:";
+    private static final Pattern MAYOR_ELECTED = Pattern.compile("^([A-Za-z]{1,24}) is elected Mayor for the year, gg!$", Pattern.CASE_INSENSITIVE);
     private static final Pattern SLAYER_LEVEL = Pattern.compile("\\bSlayer LVL\\s+(\\d+)(?=\\s|-|$)");
     private static final Pattern SLAYER_XP = Pattern.compile("\\bNext LVL in\\s+([0-9,]+)(?=\\s|$)");
     private static final Pattern RNG_METER = Pattern.compile("\\bRNGesus Meter:\\s*(\\d+(?:\\.\\d+)?)(?=\\s*%|$)");
@@ -76,6 +80,10 @@ public final class SkyblockDataTracker implements ClientModInitializer {
         lastHeldItemData = heldItemData;
         SkyblockData.updateContext(mode, itemId);
         if (tabList != null) SkyblockData.applyTabList(tabList);
+        if (SkyblockData.currentLocation().isHub() && client.currentScreen instanceof GenericContainerScreen menu
+                && client.player.currentScreenHandler == menu.getScreenHandler()) {
+            SkyblockData.observeMayor(mayorFromMenu(menu));
+        }
         if (!sidebar.equals(lastSidebar)) {
             lastSidebar = sidebar;
             sidebar.updateWorldData();
@@ -102,9 +110,30 @@ public final class SkyblockDataTracker implements ClientModInitializer {
                     resetQuest();
                 }
             } else if (SkyblockData.isSkyblock()) {
+                SkyblockData.observeMayor(mayorFromAnnouncement(line));
                 handleSlayerMessage(line);
             }
         }
+    }
+
+    private static Mayor mayorFromAnnouncement(String line) {
+        Matcher match = MAYOR_ELECTED.matcher(line);
+        return match.matches() ? Mayor.fromName(match.group(1)) : null;
+    }
+
+    private static Mayor mayorFromMenu(GenericContainerScreen menu) {
+        var handler = menu.getScreenHandler();
+        if (handler.getRows() != 4) return null;
+        String title = SkyblockText.normalize(menu.getTitle().getString());
+        String prefix = "Mayor ";
+        if (!title.startsWith(prefix)) return null;
+
+        var mayor = handler.getSlot(11).getStack();
+        var results = handler.getSlot(15).getStack();
+        if (!mayor.isOf(Items.PLAYER_HEAD) || !SkyblockText.normalize(mayor.getName().getString()).equals(title)
+                || !results.isOf(Items.JUKEBOX)
+                || !SkyblockText.normalize(results.getName().getString()).equals("Mayor Election Results")) return null;
+        return Mayor.fromName(title.substring(prefix.length()));
     }
 
     private void updateSlayer(Slayer slayer, SlayerPhase phase) {

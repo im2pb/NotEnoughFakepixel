@@ -42,7 +42,7 @@ abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "onPlaySound", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V"),
             cancellable = true)
-    private void nef$muteAshfangSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
+    private void nef$muteFeatureSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
         var client = MinecraftClient.getInstance();
         if (AshfangHelper.muteSound(client, packet) || DianaBurrows.muteExplosion(client, packet)) callback.cancel();
     }
