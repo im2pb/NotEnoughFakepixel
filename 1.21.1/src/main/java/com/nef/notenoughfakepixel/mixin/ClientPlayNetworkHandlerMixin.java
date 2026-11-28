@@ -3,6 +3,10 @@ package com.nef.notenoughfakepixel.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.crimson.AshfangHelper;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaMobs;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
 import com.nef.notenoughfakepixel.features.skyblock.fishing.FishingAlert;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
@@ -39,22 +43,30 @@ abstract class ClientPlayNetworkHandlerMixin {
             target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V"),
             cancellable = true)
     private void nef$muteAshfangSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
-        if (AshfangHelper.muteSound(MinecraftClient.getInstance(), packet)) callback.cancel();
+        var client = MinecraftClient.getInstance();
+        if (AshfangHelper.muteSound(client, packet) || DianaBurrows.muteExplosion(client, packet)) callback.cancel();
     }
 
     @Inject(method = "onPlaySound", at = @At("RETURN"))
-    private void nef$observeSlayerSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
-        SlayerAlerts.INSTANCE.observeSound(MinecraftClient.getInstance(), packet);
+    private void nef$observeSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
+        var client = MinecraftClient.getInstance();
+        SlayerAlerts.INSTANCE.observeSound(client, packet);
+        DianaBurrows.INSTANCE.observeSound(client, packet);
+        DianaMobs.INSTANCE.observeSound(client, packet);
     }
 
     @Inject(method = "onBlockUpdate", at = @At("RETURN"))
-    private void nef$observeSlayerBeacon(BlockUpdateS2CPacket packet, CallbackInfo callback) {
-        VoidgloomBeacons.INSTANCE.observeBlock(MinecraftClient.getInstance(), packet.getPos(), packet.getState());
+    private void nef$observeBlockUpdate(BlockUpdateS2CPacket packet, CallbackInfo callback) {
+        var client = MinecraftClient.getInstance();
+        VoidgloomBeacons.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
+        FirstDeviceSolver.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
     }
 
     @Inject(method = "onChunkDeltaUpdate", at = @At("RETURN"))
-    private void nef$observeSlayerBeacons(ChunkDeltaUpdateS2CPacket packet, CallbackInfo callback) {
-        VoidgloomBeacons.INSTANCE.observeChunkDelta(MinecraftClient.getInstance(), packet);
+    private void nef$observeChunkDelta(ChunkDeltaUpdateS2CPacket packet, CallbackInfo callback) {
+        var client = MinecraftClient.getInstance();
+        VoidgloomBeacons.INSTANCE.observeChunkDelta(client, packet);
+        FirstDeviceSolver.INSTANCE.observeChunkDelta(client, packet);
     }
 
     @WrapOperation(method = "onPlayerPositionLook", at = @At(value = "INVOKE",
@@ -73,8 +85,11 @@ abstract class ClientPlayNetworkHandlerMixin {
     }
 
     @Inject(method = "onParticle", at = @At("RETURN"))
-    private void nef$observeFishingParticle(ParticleS2CPacket packet, CallbackInfo callback) {
-        FishingAlert.INSTANCE.observeParticle(MinecraftClient.getInstance(), packet);
+    private void nef$observeParticle(ParticleS2CPacket packet, CallbackInfo callback) {
+        var client = MinecraftClient.getInstance();
+        FishingAlert.INSTANCE.observeParticle(client, packet);
+        DianaBurrows.INSTANCE.observeParticle(client, packet);
+        DianaMobs.INSTANCE.observeParticle(client, packet);
     }
 
     @WrapOperation(method = "onEntityPosition", at = @At(value = "INVOKE",
@@ -96,6 +111,7 @@ abstract class ClientPlayNetworkHandlerMixin {
         var client = MinecraftClient.getInstance();
         PagedMenuTracker.contentsReceived(client, packet.getSyncId(), packet.getContents());
         ExperimentationSolver.INSTANCE.contentsReceived(client, packet.getSyncId(), packet.getContents());
+        TerminalSolver.INSTANCE.contentsReceived(client, packet.getSyncId(), packet.getContents());
     }
 
     @Inject(method = "onScreenHandlerSlotUpdate", at = @At("RETURN"))
@@ -103,6 +119,7 @@ abstract class ClientPlayNetworkHandlerMixin {
         var client = MinecraftClient.getInstance();
         PagedMenuTracker.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
         ExperimentationSolver.INSTANCE.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
+        TerminalSolver.INSTANCE.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
     }
 
     // The vanilla handlers switch to the client thread before reaching these calls.

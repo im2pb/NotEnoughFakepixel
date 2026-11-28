@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (57.5%)](https://progress-bar.xyz/57/?scale=100&width=350&progress_color=338b33) `123/214 features`
+![1.21 port progress (61.7%)](https://progress-bar.xyz/61/?scale=100&width=350&progress_color=338b33) `132/214 features`
 
 <!-- port-progress:end -->
 
@@ -175,20 +175,20 @@ See the [LICENSE](LICENSE) file for details.
 | General | Spirit Leap announcements | X |  |
 | General | S notifier | X |  |
 | General | Simple score overlay | X |  |
-| General | Paul-aware score calculation | X |  |
+| General | Paul-aware score calculation | X | X |
 | General | Item secret and Wither Essence highlights | X |  |
 | Starred mobs | Starred mob display | X | X |
 | Starred mobs | Fel position display | X | X |
 | Starred mobs | Bat position display | X | X |
 | Starred mobs | Starred mob ESP | X | X |
-| Floor 7 | Terminal solvers | X |  |
-| Floor 7 | Terminal tracker | X |  |
-| Floor 7 | Box withers | X |  |
-| Floor 7 | Hide incorrect terminal slots | X |  |
-| Floor 7 | Prevent terminal misclicks | X |  |
-| Floor 7 | Hide terminal tooltips | X |  |
-| Floor 7 | First Device Solver | X |  |
-| Floor 7 | Third Device Solver | X |  |
+| Floor 7 | Terminal solvers | X | X |
+| Floor 7 | Terminal tracker | X | X |
+| Floor 7 | Box withers | X | X |
+| Floor 7 | Hide incorrect terminal slots | X | X |
+| Floor 7 | Prevent terminal misclicks | X | X |
+| Floor 7 | Hide terminal tooltips | X | X |
+| Floor 7 | First Device Solver | X | X |
+| Floor 7 | Third Device Solver | X | X |
 | Master Mode 7 | M7 dragon highlight | X |  |
 | Master Mode 7 | M7 relic waypoints | X |  |
 | Master Mode 7 | Dragon statue distance boxes | X |  |

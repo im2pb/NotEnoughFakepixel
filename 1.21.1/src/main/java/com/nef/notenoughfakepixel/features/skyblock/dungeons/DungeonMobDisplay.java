@@ -84,7 +84,7 @@ public final class DungeonMobDisplay implements ClientModInitializer {
                 return;
             }
         }
-        if (settings.dungeonsWithersBox && WITHER_NAMES.contains(name)) {
+        if (settings.dungeonsWithersBox && DungeonContext.floorSeven() && WITHER_NAMES.contains(name)) {
             LivingEntity wither = nearestMob(stand, mob -> mob instanceof WitherEntity);
             if (wither != null) add(found, wither, Kind.WITHER, stand);
         } else if (settings.mobs.dungeonsStarredMobGlow && starredName(name)) {
@@ -101,7 +101,8 @@ public final class DungeonMobDisplay implements ClientModInitializer {
 
         Kind kind;
         if (settings.mobs.dungeonsBatMobs && mob instanceof BatEntity) kind = Kind.BAT;
-        else if (settings.dungeonsWithersBox && mob instanceof WitherEntity && WITHER_NAMES.contains(name)) kind = Kind.WITHER;
+        else if (settings.dungeonsWithersBox && mob instanceof WitherEntity && DungeonContext.floorSeven()
+                && WITHER_NAMES.contains(name)) kind = Kind.WITHER;
         else if (settings.mobs.dungeonsFelMob && mob instanceof EndermanEntity && FEL_NAME.matcher(name).find()) kind = Kind.FEL;
         else if (settings.mobs.dungeonsStarredMobGlow && starredName(name)
                 && (settings.mobs.dungeonsStarredMobsEsp || player.canSee(mob))) kind = starredKind(name);
@@ -205,7 +206,7 @@ public final class DungeonMobDisplay implements ClientModInitializer {
             return switch (this) {
                 case FEL -> settings.mobs.dungeonsFelMob;
                 case BAT -> settings.mobs.dungeonsBatMobs;
-                case WITHER -> settings.dungeonsWithersBox;
+                case WITHER -> settings.dungeonsWithersBox && DungeonContext.floorSeven();
                 default -> settings.mobs.dungeonsStarredMobGlow;
             };
         }

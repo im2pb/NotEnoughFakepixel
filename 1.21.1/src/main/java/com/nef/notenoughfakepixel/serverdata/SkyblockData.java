@@ -16,8 +16,9 @@ import java.util.Objects;
 
 @Accessors(fluent = true)
 public final class SkyblockData {
-    // Profile
+    // Connection
     @Getter private static String currentProfile;
+    @Getter private static Mayor currentMayor = Mayor.NONE;
 
     // Slayer
     @Getter private static boolean slayerActive;
@@ -33,9 +34,9 @@ public final class SkyblockData {
 
     // Location and held item
     @Getter private static Location currentLocation = Location.NONE;
+    @Getter private static String currentServerId = "";
     @Getter private static Gamemode currentGamemode = Gamemode.LOBBY;
     @Getter private static Area currentArea = Area.NONE;
-    @Getter private static Mayor currentMayor = Mayor.NONE;
     @Getter private static boolean sandbox;
     @Getter private static String lastHandItemId = "";
 
@@ -98,8 +99,9 @@ public final class SkyblockData {
         return true;
     }
 
-    static void clearProfile() {
+    static void clearConnectionData() {
         currentProfile = null;
+        currentMayor = Mayor.NONE;
         clearSlayerProfile();
     }
 
@@ -163,6 +165,7 @@ public final class SkyblockData {
 
     static void applyTabList(SkyblockTabList tabList) {
         currentLocation = tabList.location();
+        currentServerId = tabList.serverId();
         currentArea = tabList.area();
         sandbox = tabList.sandbox();
         if (tabList.mayor() != null) currentMayor = tabList.mayor();
@@ -185,8 +188,8 @@ public final class SkyblockData {
         updateContext(Gamemode.LOBBY, "");
         applySidebar(DungeonFloor.NONE, -1, 0, Season.SPRING, 0, 0, false);
         currentLocation = Location.NONE;
+        currentServerId = "";
         currentArea = Area.NONE;
-        currentMayor = Mayor.NONE;
         dungeonRunStats = DungeonRunStats.EMPTY;
         sandbox = false;
         mithrilPowder = 0;

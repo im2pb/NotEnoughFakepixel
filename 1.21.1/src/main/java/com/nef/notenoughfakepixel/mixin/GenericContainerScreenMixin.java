@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.mixin;
 
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
 import com.nef.notenoughfakepixel.features.skyblock.qol.slothighlight.HightlightSlot;
 import net.minecraft.client.MinecraftClient;
@@ -20,6 +21,15 @@ abstract class GenericContainerScreenMixin extends HandledScreen<GenericContaine
         super(handler, inventory, title);
     }
 
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void nef$renderCustomTerminal(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo callback) {
+        if (TerminalSolver.INSTANCE.renderCustom(MinecraftClient.getInstance(), (GenericContainerScreen) (Object) this,
+                context, mouseX, mouseY)) {
+            focusedSlot = null;
+            callback.cancel();
+        }
+    }
+
     @Inject(method = "drawBackground", at = @At("TAIL"))
     private void nef$drawSlotHighlights(DrawContext context, float delta, int mouseX, int mouseY, CallbackInfo ci) {
         HightlightSlot.renderChestHighlights(context, handler, getTitle(), x, y);
@@ -27,7 +37,9 @@ abstract class GenericContainerScreenMixin extends HandledScreen<GenericContaine
 
     @Inject(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screen/ingame/GenericContainerScreen;drawMouseoverTooltip(Lnet/minecraft/client/gui/DrawContext;II)V"))
-    private void nef$drawExperimentClues(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        ExperimentationSolver.INSTANCE.render(MinecraftClient.getInstance(), this, context, x, y);
+    private void nef$drawPuzzleClues(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        var client = MinecraftClient.getInstance();
+        ExperimentationSolver.INSTANCE.render(client, this, context, x, y);
+        TerminalSolver.INSTANCE.renderHints(client, this, context, x, y);
     }
 }

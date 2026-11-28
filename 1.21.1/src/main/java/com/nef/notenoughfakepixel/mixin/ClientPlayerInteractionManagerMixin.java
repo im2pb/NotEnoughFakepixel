@@ -2,6 +2,10 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.ThirdDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.GiftWaypoints;
@@ -19,6 +23,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,7 +37,8 @@ abstract class ClientPlayerInteractionManagerMixin {
     private void nef$protectLockedSlots(int syncId, int slotId, int button, SlotActionType action,
                                          PlayerEntity player, Operation<Void> original) {
         var client = MinecraftClient.getInstance();
-        if (ExperimentationSolver.INSTANCE.blocksClick(client, syncId, slotId, action)) return;
+        if (ExperimentationSolver.INSTANCE.blocksClick(client, syncId, slotId, action)
+                || TerminalSolver.INSTANCE.blocksClick(client, syncId, slotId, action)) return;
 
         var click = SlotLocking.INSTANCE.checkClick(syncId, slotId, button, action, player);
         if (click != null) {
@@ -57,9 +64,13 @@ abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @Inject(method = "interactEntityAtLocation", at = @At("HEAD"))
-    private void nef$recordGiftUse(PlayerEntity player, Entity entity, EntityHitResult hit, Hand hand,
+    @Inject(method = "interactEntityAtLocation", at = @At("HEAD"), cancellable = true)
+    private void nef$checkEntityUse(PlayerEntity player, Entity entity, EntityHitResult hit, Hand hand,
                                    CallbackInfoReturnable<ActionResult> callback) {
+        if (ThirdDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), entity, hand)) {
+            callback.setReturnValue(ActionResult.CONSUME);
+            return;
+        }
         GiftWaypoints.recordInteraction(entity);
     }
 
@@ -72,12 +83,23 @@ abstract class ClientPlayerInteractionManagerMixin {
     private void nef$recordItemUse(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
         CombatVisuals.recordItemUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
+        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), null);
     }
 
-    @Inject(method = "interactBlock", at = @At("HEAD"))
-    private void nef$recordBlockUse(ClientPlayerEntity player, Hand hand, BlockHitResult hit,
+    @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true)
+    private void nef$checkBlockUse(ClientPlayerEntity player, Hand hand, BlockHitResult hit,
                                    CallbackInfoReturnable<ActionResult> callback) {
+        if (FirstDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), hit.getBlockPos())) {
+            callback.setReturnValue(ActionResult.CONSUME);
+            return;
+        }
         CombatVisuals.recordItemUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
+        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hit.getBlockPos());
+    }
+
+    @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
+    private void nef$checkDeviceButtonAttack(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> callback) {
+        if (FirstDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), pos)) callback.setReturnValue(false);
     }
 }

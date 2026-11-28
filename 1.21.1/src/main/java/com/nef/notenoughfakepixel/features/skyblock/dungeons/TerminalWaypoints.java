@@ -2,9 +2,7 @@ package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
-import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
-import com.nef.notenoughfakepixel.variables.DungeonFloor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -52,12 +50,8 @@ public final class TerminalWaypoints implements ClientModInitializer {
         return name.contains("Inactive Device") || name.contains("Not Activated") || name.contains("Inactive Terminal");
     }
 
-    static boolean terminalFloor(DungeonFloor floor) {
-        return floor == DungeonFloor.F7 || floor == DungeonFloor.M7;
-    }
-
     private static boolean enabled() {
-        if (!DungeonContext.active() || !terminalFloor(SkyblockData.currentFloor())) return false;
+        if (!DungeonContext.floorSeven()) return false;
         var settings = ClientConfig.configuration();
         return settings.waypoints.generalWaypointToggle && settings.dungeons.terminals.dungeonsTerminalWaypoints;
     }

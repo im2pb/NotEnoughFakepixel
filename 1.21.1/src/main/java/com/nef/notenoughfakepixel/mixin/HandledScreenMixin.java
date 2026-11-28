@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import net.minecraft.client.MinecraftClient;
@@ -14,10 +15,31 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(HandledScreen.class)
 abstract class HandledScreenMixin {
     @Shadow protected Slot focusedSlot;
+
+    @Inject(method = "drawSlot", at = @At("HEAD"), cancellable = true)
+    private void nef$hideIncorrectTerminalItem(DrawContext context, Slot slot, CallbackInfo callback) {
+        if (TerminalSolver.INSTANCE.hidesSlot(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this, slot)) {
+            callback.cancel();
+        }
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    private void nef$handleCustomTerminalClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> callback) {
+        if (TerminalSolver.INSTANCE.customClick(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this,
+                mouseX, mouseY, button)) callback.setReturnValue(true);
+    }
+
+    @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
+    private void nef$handleCustomTerminalRelease(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> callback) {
+        if (TerminalSolver.INSTANCE.custom(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this)) {
+            callback.setReturnValue(true);
+        }
+    }
 
     @WrapOperation(method = {"drawSlot", "drawMouseoverTooltip"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/screen/slot/Slot;getStack()Lnet/minecraft/item/ItemStack;"))
@@ -32,8 +54,11 @@ abstract class HandledScreenMixin {
     }
 
     @Inject(method = "drawMouseoverTooltip", at = @At("HEAD"), cancellable = true)
-    private void nef$hideExperimentTooltip(DrawContext context, int mouseX, int mouseY, CallbackInfo callback) {
-        if (ExperimentationSolver.INSTANCE.hidesTooltip(MinecraftClient.getInstance(),
-                (HandledScreen<?>) (Object) this, focusedSlot)) callback.cancel();
+    private void nef$hidePuzzleTooltip(DrawContext context, int mouseX, int mouseY, CallbackInfo callback) {
+        var client = MinecraftClient.getInstance();
+        var screen = (HandledScreen<?>) (Object) this;
+        if (ExperimentationSolver.INSTANCE.hidesTooltip(client, screen, focusedSlot)
+                || TerminalSolver.INSTANCE.hidesTooltip(client, screen, focusedSlot)
+                || (focusedSlot != null && TerminalSolver.INSTANCE.hidesSlot(client, screen, focusedSlot))) callback.cancel();
     }
 }

@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.DungeonMap;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.ScoreOverlay;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalTracker;
 import io.github.notenoughupdates.moulconfig.annotations.Category;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton;
@@ -69,11 +70,6 @@ public class Dungeons {
     public String dungeonsWithersBoxColor = "0:255:0:255:0";
 
     public static class General {
-        @Expose
-        @ConfigOption(name = "Is Paul Active", desc = "Include Paul's EZPZ bonus in the score estimate")
-        @ConfigEditorBoolean
-        public boolean dungeonsIsPaul = false;
-
         @Expose
         @ConfigOption(name = "Auto Close Chests", desc = "Automatically close Secret Chest menus in dungeons")
         @ConfigEditorBoolean
@@ -274,12 +270,17 @@ public class Dungeons {
         public float dungeonsTerminalTrackerScale = 1.0f;
 
         @Expose
-        @ConfigOption(name = "Terminal tracker Color", desc = "Color of Stormy.")
+        @ConfigOption(name = "Terminal Tracker Color", desc = "Text color for the F7 terminal tracker")
         @ConfigEditorColour
         public String dungeonsTerminalTrackerColor = "0:173:216:230:255";
 
         @Expose
         public Position terminalTrackerPos = new Position(10, 10, false, true);
+
+        @ConfigOption(name = "Edit Terminal Tracker Position", desc = "Move the terminal tracker on the HUD")
+        @ConfigEditorButton(buttonText = "Edit")
+        public transient Runnable editTerminalTrackerPosition = () -> TerminalTracker.editPosition(terminalTrackerPos,
+                dungeonsTerminalTrackerScale, dungeonsTerminalTrackerColor, position -> terminalTrackerPos = position);
 
         @Expose
         @ConfigOption(name = "Custom Click in Order Terminal GUI", desc = "Use custom GUI for Click in Order terminal.")
@@ -342,12 +343,12 @@ public class Dungeons {
         public boolean dungeonsTerminalHideIncorrect = true;
 
         @Expose
-        @ConfigOption(name = "Prevent Terminal Missclicks", desc = "Prevent missclicks in terminals.")
+        @ConfigOption(name = "Prevent Terminal Misclicks", desc = "Block incorrect choices in terminals with an active solver")
         @ConfigEditorBoolean
         public boolean dungeonsPreventMissclicks = true;
 
         @Expose
-        @ConfigOption(name = "Hide Tooltips", desc = "Hide tooltips in terminals.")
+        @ConfigOption(name = "Hide Terminal Tooltips", desc = "Hide the item tooltips in terminal boards")
         @ConfigEditorBoolean
         public boolean dungeonsHideTooltips = true;
 

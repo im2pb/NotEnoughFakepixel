@@ -55,9 +55,8 @@ public final class ScoreOverlay implements ClientModInitializer {
             reset();
             return;
         }
-        boolean paul = ClientConfig.configuration().dungeons.general.dungeonsIsPaul || SkyblockData.isMayor(Mayor.PAUL);
         var estimate = DungeonScore.estimate(SkyblockData.currentFloor(), SkyblockData.clearedPercentage(),
-                SkyblockData.dungeonRunStats(), failedPuzzles, spiritPet, bloodOpen, paul);
+                SkyblockData.dungeonRunStats(), failedPuzzles, spiritPet, bloodOpen, SkyblockData.isMayor(Mayor.PAUL));
         if (!finished || score.total() < 0 || estimate.total() >= 0) updateScore(estimate);
     }
 

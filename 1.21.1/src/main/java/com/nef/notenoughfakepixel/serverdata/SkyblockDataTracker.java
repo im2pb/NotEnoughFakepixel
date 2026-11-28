@@ -193,7 +193,7 @@ public final class SkyblockDataTracker implements ClientModInitializer {
 
     private void resetConnection() {
         world = null;
-        SkyblockData.clearProfile();
+        SkyblockData.clearConnectionData();
         resetWorld();
     }
 }

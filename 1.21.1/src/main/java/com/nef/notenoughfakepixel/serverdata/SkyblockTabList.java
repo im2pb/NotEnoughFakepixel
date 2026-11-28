@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 record SkyblockTabList(
-        Location location, Area area, boolean sandbox, boolean hasArea, Mayor mayor,
+        Location location, String serverId, Area area, boolean sandbox, boolean hasArea, Mayor mayor,
         int mithril, int gemstone, List<String> commissions, HashMap<Integer, Integer> pests,
         List<String> visitors, List<String> milestones, DungeonRunStats dungeonStats
 ) {
@@ -165,7 +165,7 @@ record SkyblockTabList(
         }
         Location location = dungeon ? Location.DUNGEON : Location.fromServerId(serverId);
         boolean sandbox = serverId.toLowerCase(Locale.ROOT).contains("_sandbox");
-        return new SkyblockTabList(location, area, sandbox, hasArea, mayor, mithril, gemstone,
+        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor, mithril, gemstone,
                 List.copyOf(commissions), pests, visitors, milestones,
                 location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts) : DungeonRunStats.EMPTY);
     }

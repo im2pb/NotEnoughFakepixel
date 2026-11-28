@@ -142,7 +142,7 @@ public final class WaypointRenderer implements AutoCloseable {
     private void renderLabels(MatrixStack matrices, Camera camera, Vec3d cameraPos, TextRenderer font,
                               List<Waypoint> waypoints, double labelHeight, boolean showDistance, boolean shadow) {
         for (Waypoint waypoint : waypoints) {
-            renderLabel(matrices, camera, cameraPos, font, waypoint, labelHeight, showDistance, shadow);
+            if (!waypoint.name().isEmpty()) renderLabel(matrices, camera, cameraPos, font, waypoint, labelHeight, showDistance, shadow);
         }
         consumers.draw();
     }

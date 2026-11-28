@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.mixin;
 
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.qol.shortcuts.SkyblockShortcuts;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
@@ -17,7 +18,8 @@ abstract class KeyboardMixin {
     @Inject(method = "onKey", at = @At("HEAD"), cancellable = true)
     private void nef$handleSkyblockShortcuts(long window, int key, int scanCode, int action, int modifiers,
                                             CallbackInfo callback) {
-        if (window == client.getWindow().getHandle() && SkyblockShortcuts.handleKey(client, key, action)) {
+        if (window == client.getWindow().getHandle() && (DianaBurrows.INSTANCE.warpKey(client, key, action)
+                || SkyblockShortcuts.handleKey(client, key, action))) {
             callback.cancel();
         }
     }
