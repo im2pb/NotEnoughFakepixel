@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
@@ -10,6 +11,7 @@ import com.nef.notenoughfakepixel.features.skyblock.dungeons.ThirdDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.GiftWaypoints;
+import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
@@ -83,8 +85,11 @@ abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "interactItem", at = @At("HEAD"))
     private void nef$recordItemUse(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
         CombatVisuals.recordItemUse(player, hand);
+        AbilityEffects.recordUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
-        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, null);
+        if (DianaContext.active()) {
+            DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, null);
+        }
     }
 
     @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true)
@@ -95,8 +100,11 @@ abstract class ClientPlayerInteractionManagerMixin {
             return;
         }
         CombatVisuals.recordItemUse(player, hand);
+        AbilityEffects.recordUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
-        DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, hit.getBlockPos());
+        if (DianaContext.active()) {
+            DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, hit.getBlockPos());
+        }
     }
 
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)

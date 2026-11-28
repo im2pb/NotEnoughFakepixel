@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.crimson.AshfangHelper;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
+import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaMobs;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
@@ -11,8 +12,10 @@ import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSo
 import com.nef.notenoughfakepixel.features.skyblock.fishing.FishingAlert;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.mining.DrillFix;
+import com.nef.notenoughfakepixel.features.skyblock.overlays.inventory.equipment.EquipmentOverlay;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerAlerts;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.VoidgloomBeacons;
+import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import net.minecraft.client.MinecraftClient;
@@ -44,15 +47,18 @@ abstract class ClientPlayNetworkHandlerMixin {
             cancellable = true)
     private void nef$muteFeatureSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
         var client = MinecraftClient.getInstance();
-        if (AshfangHelper.muteSound(client, packet) || DianaBurrows.muteExplosion(client, packet)) callback.cancel();
+        if (AshfangHelper.muteSound(client, packet) || (DianaContext.active() && DianaBurrows.muteExplosion(client, packet))
+                || AbilityEffects.muteSound(client, packet)) callback.cancel();
     }
 
     @Inject(method = "onPlaySound", at = @At("RETURN"))
     private void nef$observeSound(PlaySoundS2CPacket packet, CallbackInfo callback) {
         var client = MinecraftClient.getInstance();
         SlayerAlerts.INSTANCE.observeSound(client, packet);
-        DianaBurrows.INSTANCE.observeSound(client, packet);
-        DianaMobs.INSTANCE.observeSound(client, packet);
+        if (DianaContext.active()) {
+            DianaBurrows.INSTANCE.observeSound(client, packet);
+            DianaMobs.INSTANCE.observeSound(client, packet);
+        }
     }
 
     @Inject(method = "onBlockUpdate", at = @At("RETURN"))
@@ -80,16 +86,18 @@ abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "onParticle", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V"),
             cancellable = true)
-    private void nef$skipImplosionParticles(ParticleS2CPacket packet, CallbackInfo callback) {
-        if (CombatVisuals.hideExplosionParticle(packet)) callback.cancel();
+    private void nef$skipAbilityParticles(ParticleS2CPacket packet, CallbackInfo callback) {
+        if (CombatVisuals.hideExplosionParticle(packet) || AbilityEffects.hideMidasParticle(packet)) callback.cancel();
     }
 
     @Inject(method = "onParticle", at = @At("RETURN"))
     private void nef$observeParticle(ParticleS2CPacket packet, CallbackInfo callback) {
         var client = MinecraftClient.getInstance();
         FishingAlert.INSTANCE.observeParticle(client, packet);
-        DianaBurrows.INSTANCE.observeParticle(client, packet);
-        DianaMobs.INSTANCE.observeParticle(client, packet);
+        if (DianaContext.active()) {
+            DianaBurrows.INSTANCE.observeParticle(client, packet);
+            DianaMobs.INSTANCE.observeParticle(client, packet);
+        }
     }
 
     @WrapOperation(method = "onEntityPosition", at = @At(value = "INVOKE",
@@ -112,6 +120,7 @@ abstract class ClientPlayNetworkHandlerMixin {
         PagedMenuTracker.contentsReceived(client, packet.getSyncId(), packet.getContents());
         ExperimentationSolver.INSTANCE.contentsReceived(client, packet.getSyncId(), packet.getContents());
         TerminalSolver.INSTANCE.contentsReceived(client, packet.getSyncId(), packet.getContents());
+        EquipmentOverlay.INSTANCE.contentsReceived(client, packet.getSyncId(), packet.getContents());
     }
 
     @Inject(method = "onScreenHandlerSlotUpdate", at = @At("RETURN"))
@@ -120,6 +129,7 @@ abstract class ClientPlayNetworkHandlerMixin {
         PagedMenuTracker.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
         ExperimentationSolver.INSTANCE.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
         TerminalSolver.INSTANCE.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
+        EquipmentOverlay.INSTANCE.slotReceived(client, packet.getSyncId(), packet.getSlot(), packet.getStack());
     }
 
     // The vanilla handlers switch to the client thread before reaching these calls.

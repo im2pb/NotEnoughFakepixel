@@ -124,10 +124,11 @@ public final class DianaBurrows implements ClientModInitializer {
     }
 
     public void observeParticle(MinecraftClient client, ParticleS2CPacket packet) {
+        if (!DianaContext.active() || client.world == null || client.player == null) return;
+
         ParticleType<?> particle = packet.getParameters().getType();
         Kind kind = kind(particle);
         if (particle != ParticleTypes.FIREWORK && particle != ParticleTypes.ENCHANT && kind == null) return;
-        if (!DianaContext.active() || client.world == null || client.player == null) return;
         bind(client.world);
         long now = Util.getMeasuringTimeMs();
         Vec3d point = new Vec3d(packet.getX(), packet.getY(), packet.getZ());

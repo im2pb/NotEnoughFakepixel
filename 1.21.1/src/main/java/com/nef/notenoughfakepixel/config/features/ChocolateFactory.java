@@ -33,6 +33,11 @@ public class ChocolateFactory {
     public boolean huntDayNotifier = false;
 
     @Expose
+    @ConfigOption(name = "Notify on New Egg", desc = "Show a title and play a sound when a chocolate egg spawns.")
+    @ConfigEditorBoolean
+    public boolean eggSpawnNotifier = false;
+
+    @Expose
     @ConfigOption(name = "Scale", desc = "Scale of the Egg Timer")
     @ConfigEditorSlider(minValue = 0.5f, maxValue = 5.0f, minStep = 0.1f)
     public float eggTimerScale = 1.0f;

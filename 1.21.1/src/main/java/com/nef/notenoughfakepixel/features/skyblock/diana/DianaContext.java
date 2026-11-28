@@ -10,10 +10,10 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
-final class DianaContext {
+public final class DianaContext {
     private DianaContext() {}
 
-    static boolean active() {
+    public static boolean active() {
         return SkyblockData.isSkyblock() && SkyblockData.currentLocation().isHub() && SkyblockData.isMayor(Mayor.DIANA);
     }
 

@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (70.6%)](https://progress-bar.xyz/70/?scale=100&width=350&progress_color=338b33) `151/214 features`
+![1.21 port progress (73.8%)](https://progress-bar.xyz/73/?scale=100&width=350&progress_color=338b33) `158/214 features`
 
 <!-- port-progress:end -->
 
@@ -86,10 +86,10 @@ See the [LICENSE](LICENSE) file for details.
 | General | No Hurt camera animation | X | X |
 | General | Golden enchants | X |  |
 | General | Fullbright | X | X |
-| General | Disable Potion Effects in inventory | X |  |
+| General | Disable Potion Effects in inventory | X | X |
 | General | Middle click on Menus | X |  |
-| General | Disable sounds from Jerry-chine gun and AOTE | X |  |
-| General | Midas Staff minimal animation and sounds | X |  |
+| General | Disable sounds from Jerry-chine gun and AOTE | X | X |
+| General | Midas Staff minimal animation and sounds | X | X |
 | General | Wardrobe key shortcut | X | X |
 | General | Equipment key shortcut | X | X |
 | General | Hide players close to NPCs | X | X |
@@ -239,8 +239,8 @@ See the [LICENSE](LICENSE) file for details.
 | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- |
 | Highlight the best Chocolate Factory upgrade | X | X |
-| Hoppity's hunt eggs waypoints | X |  |
-| New Egg notifier | X |  |
+| Hoppity's hunt eggs waypoints | X | X |
+| New Egg notifier | X | X |
 | New Egg timer | X | X |
 
 ### Crimson Isle
@@ -306,14 +306,14 @@ See the [LICENSE](LICENSE) file for details.
 | --- | --- | --- |
 | Slot locking & binding | X | X |
 | Bound-slot drop protection | X | X |
-| Item swap drop delay | X |  |
+| Item swap drop delay | X | X |
 | Slot lock sounds | X | X |
 
 ### Overlays
 
 | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- |
-| Equipment overlay | X |  |
+| Equipment overlay | X | X |
 | Storage overlay | X |  |
 | Custom health, mana, XP, speed, and defense bars | X |  |
 | Hide the vanilla action bar and HUD icons | X |  |

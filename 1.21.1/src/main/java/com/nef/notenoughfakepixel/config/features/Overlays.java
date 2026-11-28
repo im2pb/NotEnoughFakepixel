@@ -7,7 +7,7 @@ import io.github.notenoughupdates.moulconfig.annotations.*;
 public class Overlays {
 
     @Expose
-    @ConfigOption(name = "Equipment Overlay", desc = "Shows what equipment u are wearing")
+    @ConfigOption(name = "Equipment Overlay", desc = "Show your equipped necklace, cloak, belt, and gloves or bracelet beside the inventory.")
     @ConfigEditorBoolean
     public boolean equipment = true;
 

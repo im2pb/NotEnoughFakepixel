@@ -15,14 +15,13 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 
 @RegisterEvents
 public final class ChocolateEggTimer extends Timer {
     private static final Identifier ICON = Identifier.of("notenoughfakepixel", "skyblock/egg_hunt.png");
-    private static final Pattern EGG_SPAWN = Pattern.compile(
-            "HOPPITY'S HUNT\\s+A Chocolate (Breakfast|Lunch|Dinner) Egg has appeared!");
     private long goal;
+    private long lastAnnouncementTime;
+    private ChocolateEgg lastAnnouncement;
 
     public ChocolateEggTimer() {
         super(ICON);
@@ -34,19 +33,39 @@ public final class ChocolateEggTimer extends Timer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (SkyblockData.isSkyblock() && SkyblockData.season() != SkyblockData.Season.SPRING) goal = 0;
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> goal = 0));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            goal = 0;
+            lastAnnouncement = null;
+        }));
     }
 
     private void onGameMessage(Text message, boolean overlay) {
-        if (overlay || !SkyblockData.isSkyblock() || SkyblockData.season() != SkyblockData.Season.SPRING) return;
+        if (overlay || !SkyblockData.isSkyblock()) return;
 
-        var spawn = EGG_SPAWN.matcher(Formatting.strip(message.getString()));
-        if (!spawn.find()) return;
+        for (String line : Formatting.strip(message.getString()).split("\\R")) {
+            ChocolateEgg egg = ChocolateEgg.spawned(line.strip());
+            if (egg != null) announce(egg);
+        }
+    }
 
-        boolean dinner = spawn.group(1).equals("Dinner");
-        goal = System.currentTimeMillis() + (dinner ? 500_000 : 350_000);
-        if (dinner && ClientConfig.configuration().chocolateFactory.huntDayNotifier) {
-            notifyPlayer(MinecraftClient.getInstance(), "New Egg Hunt Day!", Formatting.GREEN, true);
+    private void announce(ChocolateEgg egg) {
+        long now = System.currentTimeMillis();
+        if (egg == lastAnnouncement && now - lastAnnouncementTime < 2_000) return;
+
+        lastAnnouncement = egg;
+        lastAnnouncementTime = now;
+        boolean dinner = egg == ChocolateEgg.DINNER;
+        goal = now + (dinner ? 500_000 : 350_000);
+
+        var client = MinecraftClient.getInstance();
+        if (client.player == null) return;
+        var config = ClientConfig.configuration().chocolateFactory;
+        String notification = egg.label() + " appeared!";
+        if (dinner && config.huntDayNotifier) {
+            notifyPlayer(client, "New Egg Hunt Day!", Formatting.GREEN, true);
+            if (config.eggSpawnNotifier) client.inGameHud.setSubtitle(Text.literal(notification).formatted(egg.color()));
+        } else if (config.eggSpawnNotifier) {
+            notifyPlayer(client, notification, egg.color(), true);
         }
     }
 

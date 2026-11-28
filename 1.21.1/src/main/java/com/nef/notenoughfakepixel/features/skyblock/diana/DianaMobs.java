@@ -180,8 +180,9 @@ public final class DianaMobs implements ClientModInitializer {
     }
 
     public void observeParticle(MinecraftClient client, ParticleS2CPacket packet) {
-        if (packet.getParameters().getType() != ParticleTypes.ANGRY_VILLAGER || world == null || world != client.world
-                || !DianaContext.active() || !ClientConfig.configuration().diana.mobSettings.dianaSiamese) return;
+        if (!DianaContext.active() || world == null || world != client.world
+                || packet.getParameters().getType() != ParticleTypes.ANGRY_VILLAGER
+                || !ClientConfig.configuration().diana.mobSettings.dianaSiamese) return;
         Vec3d point = new Vec3d(packet.getX(), packet.getY(), packet.getZ());
         LivingEntity closest = null;
         double nearest = 1;

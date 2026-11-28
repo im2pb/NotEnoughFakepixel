@@ -25,9 +25,14 @@ public class QualityOfLife {
     public boolean qolHideBlockBreakingParticles = false;
 
     @Expose
-    @ConfigOption(name = "Disable Potion Effects in Inventory", desc = "Disable potion effects in inventory")
+    @ConfigOption(name = "Disable Potion Effects in Inventory", desc = "Hide the active potion effects panel in the inventory.")
     @ConfigEditorBoolean
     public boolean qolDisablePotionEffects = true;
+
+    @Expose
+    @ConfigOption(name = "Disable Potion Effects in HUD", desc = "Hide the potion effect icons in the top-right corner of the SkyBlock HUD.")
+    @ConfigEditorBoolean
+    public boolean qolDisablePotionEffectsHud = true;
 
     @Expose
     @ConfigOption(name = "Middle Click on skyblock GUIs", desc = "Enable middle click on skyblock GUIs")
