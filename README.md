@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (74.8%)](https://progress-bar.xyz/74/?scale=100&width=350&progress_color=338b33) `160/214 features`
+![1.21 port progress (75.7%)](https://progress-bar.xyz/75/?scale=100&width=350&progress_color=338b33) `162/214 features`
 
 <!-- port-progress:end -->
 
@@ -72,7 +72,7 @@ See the [LICENSE](LICENSE) file for details.
 | General | Block placing items | X |  |
 | General | Show unclaimed Jacob rewards | X | X |
 | General | Spider's den relic waypoints | X |  |
-| General | Etherwarp overlay | X |  |
+| General | Etherwarp overlay | X | X |
 | General | Etherwarp sounds | X |  |
 | General | Hide flaming fists | X |  |
 | General | Hide player armor | X | X |
@@ -376,7 +376,7 @@ See the [LICENSE](LICENSE) file for details.
 | --- | --- | --- | --- |
 | N/A | Version management | X | X |
 | N/A | Update notifier | X | X |
-| N/A | Optifine/Sodium | X |  |
+| N/A | Optifine/Sodium | X | X |
 | N/A | Message alerts | X | X |
 | N/A | Repository Handler | X | X |
 
