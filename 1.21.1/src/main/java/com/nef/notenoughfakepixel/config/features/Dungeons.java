@@ -465,17 +465,17 @@ public class Dungeons {
 
     public static class MasterMode7 {
         @Expose
-        @ConfigOption(name = "M7 Relic waypoints", desc = "Render waypoints for relics")
+        @ConfigOption(name = "M7 Relic waypoints", desc = "Mark unclaimed relics and the cauldron for the relic you carry.")
         @ConfigEditorBoolean
         public boolean m7Relics = true;
 
         @Expose
-        @ConfigOption(name = "Distance Box", desc = "Render box around dragons statues.")
+        @ConfigOption(name = "Distance Box", desc = "Draw the colored range boxes around the M7 dragon statues.")
         @ConfigEditorBoolean
         public boolean distBox = true;
 
         @Expose
-        @ConfigOption(name = "Dragon Outline", desc = "Outlines each dragon with their respective colors for better visibility.")
+        @ConfigOption(name = "Dragon Outline", desc = "Highlight each M7 dragon with a glowing outline in its own color.")
         @ConfigEditorBoolean
         public boolean dragOutline = true;
     }
