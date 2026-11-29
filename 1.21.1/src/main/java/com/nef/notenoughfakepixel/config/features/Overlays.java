@@ -2,9 +2,15 @@ package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
+import com.nef.notenoughfakepixel.features.skyblock.overlays.stats.PlayerStatBars;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 
 public class Overlays {
+    private static final Position DEFAULT_HEALTH = new Position(-55, -94, true, false);
+    private static final Position DEFAULT_MANA = new Position(55, -94, true, false);
+    private static final Position DEFAULT_XP = new Position(0, -108, true, false);
+    private static final Position DEFAULT_SPEED = new Position(-55, -80, true, false);
+    private static final Position DEFAULT_DEFENSE = new Position(55, -80, true, false);
 
     @Expose
     @ConfigOption(name = "Equipment Overlay", desc = "Show your equipped necklace, cloak, belt, and gloves or bracelet beside the inventory.")
@@ -23,15 +29,18 @@ public class Overlays {
             public boolean statOverlay = false;
 
             @Expose
-            @ConfigOption(name = "Disable Action Bar", desc = "Enable/Disable whether or not it should show ur stats in the action bar")
+            @ConfigOption(name = "Hide Action Bar Stats", desc = "Hide the default health, mana, and defense text while keeping other action bar messages")
             @ConfigEditorBoolean
             public boolean disableActionBar = false;
 
             @Expose
-            @ConfigOption(name = "Disable Default Render", desc = "Enable/Disable whether or not it should render vanilla minecraft's bars")
+            @ConfigOption(name = "Hide Vanilla Bars", desc = "Hide vanilla hearts, armor, hunger, mount health, and XP when live stats are available")
             @ConfigEditorBoolean
             public boolean disableIcons = false;
 
+            @ConfigOption(name = "Stat Bar Positions", desc = "Move the health, mana, XP, speed, and defense bars")
+            @ConfigEditorButton(buttonText = "Edit Positions")
+            public transient Runnable editPositions = PlayerStatBars::editPositions;
     }
 
     @Expose
@@ -43,7 +52,7 @@ public class Overlays {
     public ManaBarSettings manaBarSettings = new ManaBarSettings();
 
     @Expose
-    @Category(name = "Exp Bar", desc = "Settings for the exp bar")
+    @Category(name = "XP Bar", desc = "Settings for the XP bar")
     public ExpBarSettings expBarSettings = new ExpBarSettings();
 
     @Expose
@@ -51,7 +60,7 @@ public class Overlays {
     public SpeedBarSettings speedBarSettings = new SpeedBarSettings();
 
     @Expose
-    @Category(name = "Defence Bar", desc = "Settings for the defence bar")
+    @Category(name = "Defense Bar", desc = "Settings for the defense bar")
     public DefenceBarSettings defenceBarSettings = new DefenceBarSettings();
 
     public static class HealthBarSettings {
@@ -67,7 +76,7 @@ public class Overlays {
             public int barLengthH = 2;
 
             @Expose
-            public Position posHealth = new Position(100,100);
+            public Position posHealth = DEFAULT_HEALTH;
     }
 
     public static class ManaBarSettings {
@@ -83,13 +92,13 @@ public class Overlays {
             public int barLengthM = 2;
 
             @Expose
-            public Position posMana = new Position(200,100);
+            public Position posMana = DEFAULT_MANA;
     }
 
     public static class ExpBarSettings {
 
             @Expose
-            @ConfigOption(name = "Exp Bar", desc = "Enable/Disable exp bar")
+            @ConfigOption(name = "XP Bar", desc = "Enable the experience bar")
             @ConfigEditorBoolean
             public boolean expBar = true;
 
@@ -99,7 +108,7 @@ public class Overlays {
             public int barLengthE = 3;
 
             @Expose
-            public Position posExp = new Position(200,200);
+            public Position posExp = DEFAULT_XP;
     }
 
     public static class SpeedBarSettings {
@@ -115,13 +124,13 @@ public class Overlays {
             public int barLengthS = 2;
 
             @Expose
-            public Position posSpeed = new Position(300,100);
+            public Position posSpeed = DEFAULT_SPEED;
     }
 
     public static class DefenceBarSettings {
 
             @Expose
-            @ConfigOption(name = "Defence Bar", desc = "Enable/Disable defence bar")
+            @ConfigOption(name = "Defense Bar", desc = "Enable the defense bar")
             @ConfigEditorBoolean
             public boolean defenceBar = true;
 
@@ -131,7 +140,22 @@ public class Overlays {
             public int barLengthD = 2;
 
             @Expose
-            public Position posDefense = new Position(300,200);
+            public Position posDefense = DEFAULT_DEFENSE;
+    }
+
+    public boolean migrateStatBarPositions() {
+        if (!new Position(100, 100).equals(healthBarSettings.posHealth)
+                || !new Position(200, 100).equals(manaBarSettings.posMana)
+                || !new Position(200, 200).equals(expBarSettings.posExp)
+                || !new Position(300, 100).equals(speedBarSettings.posSpeed)
+                || !new Position(300, 200).equals(defenceBarSettings.posDefense)) return false;
+
+        healthBarSettings.posHealth = DEFAULT_HEALTH;
+        manaBarSettings.posMana = DEFAULT_MANA;
+        expBarSettings.posExp = DEFAULT_XP;
+        speedBarSettings.posSpeed = DEFAULT_SPEED;
+        defenceBarSettings.posDefense = DEFAULT_DEFENSE;
+        return true;
     }
 }
 

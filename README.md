@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (94.9%)](https://progress-bar.xyz/94/?scale=100&width=350&progress_color=338b33) `203/214 features`
+![1.21 port progress (95.8%)](https://progress-bar.xyz/95/?scale=100&width=350&progress_color=338b33) `205/214 features`
 
 <!-- port-progress:end -->
 
@@ -99,7 +99,7 @@ See the [LICENSE](LICENSE) file for details.
 | General | Full block buttons | X | X |
 | General | Highlight active wardrobe slot | X | X |
 | General | Smooth AOTE teleport | X | X |
-| General | Pingless cactus | X |  |
+| General | Pingless cactus | X | X |
 | General | Disable rain | X | X |
 | General | Item rarity backgrounds | X | X |
 | General | Etherwarp zoom | X | X |
@@ -151,7 +151,7 @@ See the [LICENSE](LICENSE) file for details.
 | Subcategory | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- | --- |
 | General | Custom Leap GUI | X | X |
-| General | Custom Terminal GUI | X |  |
+| General | Custom Terminal GUI | X | X |
 | General | Blood ready title | X | X |
 | General | Boulder Solver | X | X |
 | General | Silverfish Solver | X | X |

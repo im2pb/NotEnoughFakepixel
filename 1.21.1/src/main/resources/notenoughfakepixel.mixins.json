@@ -11,6 +11,7 @@
         "ClientPlayerInteractionManagerMixin",
         "CropOutlineMixin",
         "DrawContextMixin",
+        "DrawContextTextureAccessor",
         "EntityRenderDispatcherMixin",
         "FishingBobberAccessor",
         "FullBlockOutlineMixin",

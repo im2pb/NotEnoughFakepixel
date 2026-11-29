@@ -39,6 +39,7 @@ public final class SkyblockData {
     @Getter private static Area currentArea = Area.NONE;
     @Getter private static boolean sandbox;
     @Getter private static String lastHandItemId = "";
+    @Getter private static int speed = -1;
 
     // SkyBlock clock
     @Getter private static int sbHour;
@@ -167,6 +168,7 @@ public final class SkyblockData {
         currentLocation = tabList.location();
         currentServerId = tabList.serverId();
         currentArea = tabList.area();
+        speed = tabList.speed();
         sandbox = tabList.sandbox();
         observeMayor(tabList.mayor());
         dungeonRunStats = tabList.dungeonStats();
@@ -194,6 +196,7 @@ public final class SkyblockData {
         currentLocation = Location.NONE;
         currentServerId = "";
         currentArea = Area.NONE;
+        speed = -1;
         dungeonRunStats = DungeonRunStats.EMPTY;
         sandbox = false;
         mithrilPowder = 0;

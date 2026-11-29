@@ -9,35 +9,33 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public final class OverlayPositionEditor extends Screen {
     private final Screen parent;
-    private final Position original;
-    private final OverlayLayout layout;
-    private final BiConsumer<DrawContext, Bounds> drawPreview;
-    private final Consumer<Position> updatePosition;
-    private Position position;
+    private final List<Entry> entries;
+    private Entry selected;
     private boolean dragging;
     private double grabX;
     private double grabY;
 
     public static void open(String title, Position position, OverlayLayout layout,
                             BiConsumer<DrawContext, Bounds> drawPreview, Consumer<Position> updatePosition) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        client.setScreen(new OverlayPositionEditor(client.currentScreen, title, position, layout, drawPreview, updatePosition));
+        open(title, List.of(new Preview(position, layout, drawPreview, updatePosition)));
     }
 
-    private OverlayPositionEditor(Screen parent, String title, Position position, OverlayLayout layout,
-                                  BiConsumer<DrawContext, Bounds> drawPreview, Consumer<Position> updatePosition) {
-        super(Text.literal(title + " Position"));
+    public static void open(String title, List<Preview> previews) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        client.setScreen(new OverlayPositionEditor(client.currentScreen, title, previews));
+    }
+
+    private OverlayPositionEditor(Screen parent, String title, List<Preview> previews) {
+        super(Text.literal(title + (previews.size() == 1 ? " Position" : " Positions")));
         this.parent = parent;
-        this.original = position;
-        this.position = position;
-        this.layout = layout;
-        this.drawPreview = drawPreview;
-        this.updatePosition = updatePosition;
+        entries = previews.stream().map(Entry::new).toList();
+        selected = entries.getFirst();
     }
 
     @Override
@@ -54,9 +52,12 @@ public final class OverlayPositionEditor extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        Bounds bounds = bounds();
-        context.drawBorder(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, 0xFFAAAAAA);
-        drawPreview.accept(context, bounds);
+        for (var entry : entries) {
+            Bounds bounds = bounds(entry);
+            int color = entry == selected || entries.size() == 1 ? 0xFFAAAAAA : 0x80666666;
+            context.drawBorder(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, color);
+            entry.preview.draw().accept(context, bounds);
+        }
         context.drawCenteredTextWithShadow(textRenderer, getTitle(), width / 2, 8, 0xFFFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer, "Drag or use arrows. Shift moves faster.", width / 2, 21, 0xFFAAAAAA);
         context.drawCenteredTextWithShadow(textRenderer, "Press R to reset.", width / 2, 32, 0xFFAAAAAA);
@@ -68,14 +69,17 @@ public final class OverlayPositionEditor extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
 
-        Bounds bounds = bounds();
-        if (mouseX < bounds.x() || mouseX >= bounds.x() + bounds.width()
-                || mouseY < bounds.y() || mouseY >= bounds.y() + bounds.height()) return false;
-
-        dragging = true;
-        grabX = mouseX - bounds.x();
-        grabY = mouseY - bounds.y();
-        return true;
+        for (var entry : entries.reversed()) {
+            Bounds bounds = bounds(entry);
+            if (mouseX < bounds.x() || mouseX >= bounds.x() + bounds.width()
+                    || mouseY < bounds.y() || mouseY >= bounds.y() + bounds.height()) continue;
+            selected = entry;
+            dragging = true;
+            grabX = mouseX - bounds.x();
+            grabY = mouseY - bounds.y();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -83,7 +87,7 @@ public final class OverlayPositionEditor extends Screen {
         if (!dragging || button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
         }
-        moveTo(bounds(), (int) Math.round(mouseX - grabX), (int) Math.round(mouseY - grabY));
+        moveTo(bounds(selected), (int) Math.round(mouseX - grabX), (int) Math.round(mouseY - grabY));
         return true;
     }
 
@@ -97,12 +101,12 @@ public final class OverlayPositionEditor extends Screen {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (key == GLFW.GLFW_KEY_R) {
-            position = original;
+            selected.position = selected.preview.position();
             dragging = false;
             return true;
         }
         int step = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? 10 : 1;
-        Bounds bounds = bounds();
+        Bounds bounds = bounds(selected);
         switch (key) {
             case GLFW.GLFW_KEY_LEFT -> moveTo(bounds, bounds.x() - step, bounds.y());
             case GLFW.GLFW_KEY_RIGHT -> moveTo(bounds, bounds.x() + step, bounds.y());
@@ -117,16 +121,29 @@ public final class OverlayPositionEditor extends Screen {
 
     @Override
     public void close() {
-        updatePosition.accept(position);
+        for (var entry : entries) entry.preview.update().accept(entry.position);
         ClientConfig.saveConfiguration();
         client.setScreen(parent);
     }
 
-    private Bounds bounds() {
-        return layout.bounds(position, width, height);
+    private Bounds bounds(Entry entry) {
+        return entry.preview.layout().bounds(entry.position, width, height);
     }
 
     private void moveTo(Bounds bounds, int x, int y) {
-        position = layout.move(position, bounds, x, y, width, height);
+        selected.position = selected.preview.layout().move(selected.position, bounds, x, y, width, height);
+    }
+
+    public record Preview(Position position, OverlayLayout layout, BiConsumer<DrawContext, Bounds> draw,
+                          Consumer<Position> update) {}
+
+    private static final class Entry {
+        private final Preview preview;
+        private Position position;
+
+        private Entry(Preview preview) {
+            this.preview = preview;
+            position = preview.position();
+        }
     }
 }

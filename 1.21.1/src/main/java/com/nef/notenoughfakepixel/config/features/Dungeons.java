@@ -283,6 +283,11 @@ public class Dungeons {
                 dungeonsTerminalTrackerScale, dungeonsTerminalTrackerColor, position -> terminalTrackerPos = position);
 
         @Expose
+        @ConfigOption(name = "Custom Terminal GUI", desc = "Use the enabled custom layouts in Floor 7 and Master Floor 7")
+        @ConfigEditorBoolean
+        public boolean dungeonsCustomTerminalGui = true;
+
+        @Expose
         @ConfigOption(name = "Custom Click in Order Terminal GUI", desc = "Use custom GUI for Click in Order terminal.")
         @ConfigEditorBoolean
         public boolean dungeonsCustomGuiClickIn = true;

@@ -17,9 +17,11 @@ import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.BlockPlacingItems;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.EnderNodesHighlighter;
+import com.nef.notenoughfakepixel.features.skyblock.qol.PinglessCactus;
 import com.nef.notenoughfakepixel.features.skyblock.qol.ReforgeHelper;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
@@ -35,6 +37,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -120,6 +123,14 @@ abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
     private void nef$checkDeviceButtonAttack(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> callback) {
         if (FirstDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), pos)) callback.setReturnValue(false);
+    }
+
+    @WrapOperation(method = "method_41930", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/block/BlockState;calcBlockBreakingDelta(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)F"))
+    private float nef$predictCactusBreak(BlockState state, PlayerEntity player, BlockView world, BlockPos pos,
+                                          Operation<Float> original) {
+        // This is the instant-break check inside vanilla's sequenced START_DESTROY_BLOCK prediction.
+        return PinglessCactus.predictsBreak(state, player.getMainHandStack()) ? 1f : original.call(state, player, world, pos);
     }
 
     @WrapOperation(method = "interactBlockInternal", at = @At(value = "INVOKE",

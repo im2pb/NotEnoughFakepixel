@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,6 +47,23 @@ abstract class HandledScreenMixin {
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
     private void nef$handleCustomTerminalRelease(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> callback) {
         if (TerminalSolver.INSTANCE.custom(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this)) {
+            callback.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
+    private void nef$suppressCustomTerminalDragging(double mouseX, double mouseY, int button, double deltaX, double deltaY,
+                                                    CallbackInfoReturnable<Boolean> callback) {
+        if (TerminalSolver.INSTANCE.custom(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this)) {
+            callback.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+    private void nef$suppressCustomTerminalSlotKeys(int key, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> callback) {
+        var client = MinecraftClient.getInstance();
+        if (TerminalSolver.INSTANCE.custom(client, (HandledScreen<?>) (Object) this) && key != GLFW.GLFW_KEY_ESCAPE
+                && !client.options.inventoryKey.matchesKey(key, scanCode)) {
             callback.setReturnValue(true);
         }
     }

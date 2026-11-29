@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 record SkyblockTabList(
-        Location location, String serverId, Area area, boolean sandbox, boolean hasArea, Mayor mayor, String profile,
+        Location location, String serverId, Area area, boolean sandbox, boolean hasArea, Mayor mayor, String profile, int speed,
         int mithril, int gemstone, List<String> commissions, HashMap<Integer, Integer> pests,
         List<String> visitors, List<String> milestones, DungeonRunStats dungeonStats
 ) {
@@ -35,6 +35,7 @@ record SkyblockTabList(
             })
             .thenComparing(entry -> entry.getProfile().getName(), String.CASE_INSENSITIVE_ORDER);
     private static final Pattern PEST_PLOT = Pattern.compile("(\\d+)(?:\\s*[xX]\\s*(\\d+))?");
+    private static final Pattern SPEED = Pattern.compile("✦?\\s*([0-9,]+)(?:\\.[0-9]+)?");
 
     private enum GardenSection {
         NONE, VISITORS, MILESTONES
@@ -52,6 +53,7 @@ record SkyblockTabList(
     static SkyblockTabList parse(List<Text> rows) {
         String serverId = "";
         String profile = null;
+        int speed = -1;
         Area area = Area.NONE;
         boolean dungeon = false;
         boolean hasArea = false;
@@ -96,6 +98,10 @@ record SkyblockTabList(
                 switch (label) {
                     case "Profile" -> {
                         if (!value.isEmpty()) profile = value;
+                    }
+                    case "Speed" -> {
+                        var match = SPEED.matcher(value);
+                        if (match.matches()) speed = SkyblockText.parseNonnegativeInt(match.group(1));
                     }
                     case "Secrets Found" -> {
                         double parsed = DungeonRunStats.parseSecrets(value);
@@ -178,7 +184,7 @@ record SkyblockTabList(
         }
         Location location = dungeon ? Location.DUNGEON : Location.fromServerId(serverId);
         boolean sandbox = serverId.toLowerCase(Locale.ROOT).contains("_sandbox");
-        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, profile, mithril, gemstone,
+        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, profile, speed, mithril, gemstone,
                 List.copyOf(commissions), pests, visitors, milestones,
                 location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts, secretsFound) : DungeonRunStats.EMPTY);
     }

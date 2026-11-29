@@ -16,6 +16,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.BitSet;
@@ -26,6 +28,7 @@ import static com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalBoar
 public final class TerminalSolver implements ClientModInitializer {
     private static final int CELL = 20;
     private static final int TITLE_HEIGHT = 13;
+    private static final long CLICK_RESPONSE_MS = 1_000;
 
     @RegisterInstance
     public static final TerminalSolver INSTANCE = new TerminalSolver();
@@ -37,6 +40,7 @@ public final class TerminalSolver implements ClientModInitializer {
     private ClientWorld world;
     private TerminalBoard.Puzzle puzzle;
     private ItemStack[] stacks;
+    private long[] pendingClicks;
     private TerminalBoard.Hint[] hints;
     private boolean dirty;
 
@@ -53,6 +57,7 @@ public final class TerminalSolver implements ClientModInitializer {
     public void contentsReceived(MinecraftClient client, int syncId, List<ItemStack> contents) {
         if (!accepts(client, syncId) || contents.size() < stacks.length) return;
         for (int slot = 0; slot < stacks.length; slot++) stacks[slot] = contents.get(slot).copy();
+        Arrays.fill(pendingClicks, 0);
         received.set(0, stacks.length);
         dirty = true;
     }
@@ -60,6 +65,7 @@ public final class TerminalSolver implements ClientModInitializer {
     public void slotReceived(MinecraftClient client, int syncId, int slot, ItemStack stack) {
         if (slot < 0 || !accepts(client, syncId) || slot >= stacks.length) return;
         stacks[slot] = stack.copy();
+        pendingClicks[slot] = 0;
         received.set(slot);
         dirty = true;
     }
@@ -103,8 +109,11 @@ public final class TerminalSolver implements ClientModInitializer {
         var matrices = context.getMatrices();
         var font = client.textRenderer;
         int hovered = layout.slotAt(mouseX, mouseY);
-        int next = nextColor.resolve(ClientConfig.configuration().dungeons.terminals.dungeonsCorrectColor);
-        int upcoming = upcomingColor.resolve(ClientConfig.configuration().dungeons.terminals.dungeonsAlternativeColor);
+        var config = ClientConfig.configuration().dungeons.terminals;
+        boolean solved = ready(client, menu);
+        int next = solved ? nextColor.resolve(config.dungeonsCorrectColor) : 0;
+        int upcoming = solved ? upcomingColor.resolve(config.dungeonsAlternativeColor) : 0;
+        long now = Util.getMeasuringTimeMs();
         context.fill(0, 0, menu.width, menu.height, 0x90000000);
         matrices.push();
         try {
@@ -116,22 +125,25 @@ public final class TerminalSolver implements ClientModInitializer {
             for (int slot = 0; slot < stacks.length; slot++) {
                 int x = (slot % COLUMNS) * CELL + 2;
                 int y = (slot / COLUMNS) * CELL + 2;
-                context.fill(x - 1, y - 1, x + 17, y + 17, slot == hovered ? 0xFF454B57 : 0xFF292D35);
-                if (!hide(slot) && !TerminalBoard.background(stacks[slot]) && !stacks[slot].isEmpty()) {
-                    context.drawItem(stacks[slot], x, y);
-                    context.drawItemInSlot(font, stacks[slot], x, y);
+                boolean visible = visibleCell(slot, solved);
+                int background = visible && slot == hovered ? 0xFF454B57 : 0xFF292D35;
+                if (visible && waitingForSlot(slot, now)) background = 0xFF3A465C;
+                context.fill(x - 1, y - 1, x + 17, y + 17, background);
+                if (!visible) continue;
+                context.drawItem(stacks[slot], x, y);
+                context.drawItemInSlot(font, stacks[slot], x, y);
+            }
+            context.draw();
+            if (solved) {
+                for (int slot = 0; slot < hints.length; slot++) {
+                    drawHint(context, hints[slot], (slot % COLUMNS) * CELL + 2, (slot / COLUMNS) * CELL + 2, next, upcoming);
                 }
+                context.draw();
             }
-            context.draw();
-            for (int slot = 0; slot < hints.length; slot++) {
-                drawHint(context, hints[slot], (slot % COLUMNS) * CELL + 2, (slot / COLUMNS) * CELL + 2, next, upcoming);
-            }
-            context.draw();
         } finally {
             matrices.pop();
         }
-        if (boardSlot(hovered) && !hide(hovered) && !stacks[hovered].isEmpty() && !TerminalBoard.background(stacks[hovered])
-                && !ClientConfig.configuration().dungeons.terminals.dungeonsHideTooltips) {
+        if (boardSlot(hovered) && visibleCell(hovered, solved) && !config.dungeonsHideTooltips) {
             context.drawItemTooltip(font, stacks[hovered], mouseX, mouseY);
         }
         return true;
@@ -140,37 +152,48 @@ public final class TerminalSolver implements ClientModInitializer {
     public boolean customClick(MinecraftClient client, HandledScreen<?> menu, double mouseX, double mouseY, int button) {
         if (!custom(client, menu)) return false;
         int slot = layout(screen).slotAt(mouseX, mouseY);
-        if (boardSlot(slot) && (button == 0 || button == 1) && client.interactionManager != null) {
+        long now = Util.getMeasuringTimeMs();
+        if (boardSlot(slot) && visibleCell(slot, ready(client, menu)) && !waitingForSlot(slot, now)
+                && (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+                && client.interactionManager != null && screen.getScreenHandler().getCursorStack().isEmpty()) {
             var action = SlotActionType.PICKUP;
             int syncId = screen.getScreenHandler().syncId;
             if (!blocksClick(client, syncId, slot, action)) {
-                client.interactionManager.clickSlot(syncId, slot, button, action, client.player);
+                // Fakepixel's terminal buttons use the legacy middle pickup, which leaves the local cursor alone.
+                pendingClicks[slot] = now + CLICK_RESPONSE_MS;
+                client.interactionManager.clickSlot(syncId, slot, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, action, client.player);
             }
         }
         return true;
     }
 
     public boolean custom(MinecraftClient client, HandledScreen<?> menu) {
-        return ready(client, menu) && puzzle.type().customGui(ClientConfig.configuration().dungeons.terminals);
+        var config = ClientConfig.configuration().dungeons.terminals;
+        return config.dungeonsCustomTerminalGui && boardReady(client, menu) && puzzle.type().customGui(config);
     }
 
     private boolean ready(MinecraftClient client, HandledScreen<?> menu) {
-        if (screen == null || menu != screen || !current(client, screen)
+        if (!boardReady(client, menu)
                 || !puzzle.type().enabled(ClientConfig.configuration().dungeons.terminals)) return false;
         if (dirty) {
-            hints = received.cardinality() == stacks.length ? TerminalBoard.solve(puzzle, stacks) : null;
+            hints = TerminalBoard.solve(puzzle, stacks);
             dirty = false;
         }
         return hints != null;
     }
 
+    private boolean boardReady(MinecraftClient client, HandledScreen<?> menu) {
+        return screen != null && menu == screen && current(client, screen) && DungeonContext.floorSeven()
+                && received.cardinality() == stacks.length;
+    }
+
     private boolean current(MinecraftClient client, GenericContainerScreen menu) {
-        return world == client.world && DungeonContext.floorSeven() && client.currentScreen == menu && client.player != null
+        return world == client.world && client.currentScreen == menu && client.player != null
                 && client.player.currentScreenHandler == menu.getScreenHandler();
     }
 
     private boolean accepts(MinecraftClient client, int syncId) {
-        if (syncId <= 0 || !DungeonContext.floorSeven() || client.world == null || client.player == null
+        if (syncId <= 0 || client.world == null || client.player == null
                 || !(client.currentScreen instanceof GenericContainerScreen menu)
                 || menu.getScreenHandler() != client.player.currentScreenHandler || menu.getScreenHandler().syncId != syncId) return false;
         if (screen == menu && world == client.world) return true;
@@ -182,6 +205,7 @@ public final class TerminalSolver implements ClientModInitializer {
         world = client.world;
         puzzle = opened;
         stacks = new ItemStack[menu.getScreenHandler().getInventory().size()];
+        pendingClicks = new long[stacks.length];
         Arrays.fill(stacks, ItemStack.EMPTY);
         return true;
     }
@@ -191,6 +215,7 @@ public final class TerminalSolver implements ClientModInitializer {
         world = null;
         puzzle = null;
         stacks = null;
+        pendingClicks = null;
         hints = null;
         received.clear();
         dirty = false;
@@ -203,6 +228,14 @@ public final class TerminalSolver implements ClientModInitializer {
     private boolean hide(int slot) {
         return ClientConfig.configuration().dungeons.terminals.dungeonsTerminalHideIncorrect
                 && hints[slot] == TerminalBoard.Hint.NONE && !TerminalBoard.control(stacks[slot]);
+    }
+
+    private boolean visibleCell(int slot, boolean solved) {
+        return !stacks[slot].isEmpty() && !TerminalBoard.background(stacks[slot]) && (!solved || !hide(slot));
+    }
+
+    private boolean waitingForSlot(int slot, long now) {
+        return pendingClicks[slot] != 0 && now < pendingClicks[slot];
     }
 
     private static String title(GenericContainerScreen menu) {

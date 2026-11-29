@@ -101,7 +101,9 @@ public final class ClientConfig implements ClientModInitializer, ClientCommandRe
                 boolean mobDisplayMigrated = configuration.dungeons.mobs.migrateStarredMobDisplay();
                 boolean scorePositionMigrated = configuration.dungeons.scoreSecrets.migrateScorePosition(
                         configuration.dungeons.map.dungeonsMapPos);
-                if ((pestColorsMigrated || mobDisplayMigrated || scorePositionMigrated) && data.getFile().isFile()) {
+                boolean statBarPositionsMigrated = configuration.overlays.migrateStatBarPositions();
+                if ((pestColorsMigrated || mobDisplayMigrated || scorePositionMigrated || statBarPositionsMigrated)
+                        && data.getFile().isFile()) {
                     data.saveToFile();
                 }
             });
