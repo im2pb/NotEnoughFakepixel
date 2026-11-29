@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (95.8%)](https://progress-bar.xyz/95/?scale=100&width=350&progress_color=338b33) `205/214 features`
+![1.21 port progress (97.7%)](https://progress-bar.xyz/97/?scale=100&width=350&progress_color=338b33) `212/217 features`
 
 <!-- port-progress:end -->
 
@@ -315,8 +315,8 @@ See the [LICENSE](LICENSE) file for details.
 | --- | --- | --- |
 | Equipment overlay | X | X |
 | Storage overlay | X |  |
-| Custom health, mana, XP, speed, and defense bars | X |  |
-| Hide the vanilla action bar and HUD icons | X |  |
+| Custom health, mana, XP, speed, and defense bars | X | X |
+| Hide the vanilla action bar and HUD icons | X | X |
 
 ### Accessories
 
@@ -354,21 +354,21 @@ See the [LICENSE](LICENSE) file for details.
 | Subcategory | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- | --- |
 | General | Chat and console debug logs | X | X |
-| General | Force Pojav | X |  |
+| General | Force Pojav | X | X |
 | General | Copy hovered item NBT | X | X |
-| General | SkyBlock change tracing | — |  |
+| General | SkyBlock change tracing | X | X |
 | General | Sound debug logging | X | X |
-| General | Trace outside SkyBlock | — |  |
+| General | Trace outside SkyBlock | X | X |
 | Loggers | Log location | X | X |
 | Loggers | Log gamemode and SkyBlock status | X | X |
 | Loggers | Log scoreboard | X | X |
 | Loggers | Show held item SkyBlock ID | X | X |
 | Loggers | Log loaded SkyBlock data | X | X |
 | Loggers | Copy Fairy Souls API data | X | X |
-| Loggers | Trigger the worm spawn timer | X |  |
+| Loggers | Trigger the worm spawn timer | X | X |
 | Loggers | Log tab list | X | X |
 | Loggers | Copy loaded SkyBlock data | X | X |
-| Loggers | Log client environment | — |  |
+| Loggers | Log client environment | X | X |
 
 ### Dev-related
 
