@@ -140,7 +140,7 @@ public class QualityOfLife {
     public transient Runnable resetRelicProgress = RelicWaypoints::confirmReset;
 
     @Expose
-    @ConfigOption(name = "Reforge helper", desc = "Reforge helper")
+    @ConfigOption(name = "Reforge Helper", desc = "Show the current Blacksmith reforge and stop rerolls when it matches your target")
     @ConfigEditorBoolean
     public boolean qolReforgeHelper = true;
 

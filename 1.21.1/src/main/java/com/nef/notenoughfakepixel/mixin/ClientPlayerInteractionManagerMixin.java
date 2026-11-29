@@ -15,6 +15,7 @@ import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.GiftWaypo
 import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.EnderNodesHighlighter;
+import com.nef.notenoughfakepixel.features.skyblock.qol.ReforgeHelper;
 import com.nef.notenoughfakepixel.features.skyblock.qol.TeleportCamera;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import net.minecraft.client.MinecraftClient;
@@ -46,11 +47,13 @@ abstract class ClientPlayerInteractionManagerMixin {
                 || TerminalSolver.INSTANCE.blocksClick(client, syncId, slotId, action)) return;
 
         var click = SlotLocking.INSTANCE.checkClick(syncId, slotId, button, action, player);
-        if (click != null && (player != client.player || !SalvageProtection.blocksClick(client, syncId, click.slotId()))) {
-            SpiritLeapAnnouncements.INSTANCE.recordClick(client, player, syncId, click.slotId(), click.action());
-            original.call(syncId, click.slotId(), click.button(), click.action(), player);
-            PagedMenuTracker.slotClicked(client, syncId, click.slotId());
-        }
+        if (click == null) return;
+        if (player == client.player && (SalvageProtection.blocksClick(client, syncId, click.slotId())
+                || ReforgeHelper.blocksClick(client, syncId, click.slotId()))) return;
+
+        SpiritLeapAnnouncements.INSTANCE.recordClick(client, player, syncId, click.slotId(), click.action());
+        original.call(syncId, click.slotId(), click.button(), click.action(), player);
+        PagedMenuTracker.slotClicked(client, syncId, click.slotId());
     }
 
     @Inject(method = "pickFromInventory", at = @At("HEAD"), cancellable = true)

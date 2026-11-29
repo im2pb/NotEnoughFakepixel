@@ -18,10 +18,18 @@ public final class SkyblockItemData {
     }
 
     public static String id(NbtComponent customData) {
+        return attribute(customData, "id");
+    }
+
+    public static String modifier(ItemStack stack) {
+        return attribute(stack.get(DataComponentTypes.CUSTOM_DATA), "modifier");
+    }
+
+    private static String attribute(NbtComponent customData, String key) {
         if (customData == null) return "";
 
         NbtCompound nbt = customData.copyNbt();
-        String id = nbt.getCompound("ExtraAttributes").getString("id");
-        return id.isEmpty() ? nbt.getString("id") : id;
+        String value = nbt.getCompound("ExtraAttributes").getString(key);
+        return value.isEmpty() ? nbt.getString(key) : value;
     }
 }

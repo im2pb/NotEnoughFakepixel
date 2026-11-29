@@ -1,6 +1,5 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol.customaliases;
 
-import com.nef.notenoughfakepixel.features.skyblock.dungeons.DungeonContext;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 
 import java.util.Locale;
@@ -54,7 +53,7 @@ record Alias(String location, String command, String alias, boolean toggled, int
             return switch (this) {
                 case ANYWHERE -> true;
                 case SKYBLOCK -> SkyblockData.isSkyblock();
-                case DUNGEONS -> DungeonContext.active();
+                case DUNGEONS -> SkyblockData.isSkyblock() && SkyblockData.currentLocation().isDungeon();
             };
         }
     }

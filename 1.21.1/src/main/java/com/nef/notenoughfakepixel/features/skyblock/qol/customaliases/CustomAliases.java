@@ -23,6 +23,7 @@ import java.nio.charset.MalformedInputException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -93,13 +94,24 @@ public final class CustomAliases implements ClientModInitializer {
         if (readFailed) return readError();
 
         try {
-            AtomicFiles.writeString(file, GSON.toJson(updated, LIST_TYPE) + "\n");
+            AtomicFiles.writeString(file, legacyJson(updated));
             entries = List.copyOf(updated);
             return null;
         } catch (IOException exception) {
             LOGGER.warn("Could not save aliases to {}", file, exception);
             return "Could not save nefalias.json.";
         }
+    }
+
+    private static String legacyJson(List<Alias> updated) {
+        String json = GSON.toJson(updated, LIST_TYPE);
+        var escaped = new StringBuilder(json.length());
+        for (int i = 0; i < json.length(); i++) {
+            char character = json.charAt(i);
+            if (character < 128) escaped.append(character);
+            else escaped.append("\\u").append(HexFormat.of().toHexDigits(character));
+        }
+        return escaped.append('\n').toString();
     }
 
     String validationError(int index, Alias alias) {
@@ -176,7 +188,7 @@ public final class CustomAliases implements ClientModInitializer {
     }
 
     private static boolean validTarget(String command) {
-        return !command.isEmpty() && command.length() <= Alias.MAX_COMMAND_LENGTH && command.charAt(0) != '/'
+        return !command.isEmpty() && !command.equals("/") && command.length() <= Alias.MAX_COMMAND_LENGTH
                 && command.chars().noneMatch(character -> character < ' ' || character == 127 || character == '§');
     }
 }

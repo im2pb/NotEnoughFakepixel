@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (88.3%)](https://progress-bar.xyz/88/?scale=100&width=350&progress_color=338b33) `189/214 features`
+![1.21 port progress (90.7%)](https://progress-bar.xyz/90/?scale=100&width=350&progress_color=338b33) `194/214 features`
 
 <!-- port-progress:end -->
 
@@ -66,7 +66,7 @@ See the [LICENSE](LICENSE) file for details.
 | Subcategory | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- | --- |
 | General | Alerts | X | X |
-| General | Aliases | X |  |
+| General | Aliases | X | X |
 | General | Disable block breaking particles | X | X |
 | General | Full block lever | X | X |
 | General | Block placing items | X |  |
@@ -79,8 +79,8 @@ See the [LICENSE](LICENSE) file for details.
 | General | Hide dead mobs | X |  |
 | General | Hide falling blocks | X | X |
 | General | Item animations | X | X |
-| General | Small People | X |  |
-| General | Reforge helper | X |  |
+| General | Small People | X | X |
+| General | Reforge helper | X | X |
 | General | Disable Hyperion Explosions | X | X |
 | General | Disable Thunderlord enchantment bolts | X | X |
 | General | No Hurt camera animation | X | X |
@@ -363,8 +363,8 @@ See the [LICENSE](LICENSE) file for details.
 | Loggers | Log gamemode and SkyBlock status | X | X |
 | Loggers | Log scoreboard | X | X |
 | Loggers | Show held item SkyBlock ID | X | X |
-| Loggers | Log loaded SkyBlock data | X |  |
-| Loggers | Copy Fairy Souls API data | X |  |
+| Loggers | Log loaded SkyBlock data | X | X |
+| Loggers | Copy Fairy Souls API data | X | X |
 | Loggers | Trigger the worm spawn timer | X |  |
 | Loggers | Log tab list | X | X |
 | Loggers | Copy loaded SkyBlock data | X | X |
