@@ -10,16 +10,13 @@ import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,36 +25,20 @@ import java.util.regex.Pattern;
 @RegisterEvents
 public final class MiningOverlay implements ClientModInitializer {
     private static final int PADDING = 2;
-    private static final long COOLDOWN_MILLIS = 120_000;
-    private static final Pattern ABILITY_USED = Pattern.compile("You used your .+ Pickaxe Ability!");
     private static final Pattern COMMISSION_PERCENT = Pattern.compile("(.+?):\\s*(\\d+(?:\\.\\d+)?)\\s*%");
 
     private final ConfigColor background = new ConfigColor();
-    private long readyAtMillis = Long.MIN_VALUE;
-    private boolean reminderPending;
     private DrillFuel drillFuel;
 
     @Override
     public void onInitializeClient() {
         HudRenderCallback.EVENT.register(this::render);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        ClientReceiveMessageEvents.GAME.register(this::onGameMessage);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-            readyAtMillis = Long.MIN_VALUE;
-            reminderPending = false;
-            drillFuel = null;
-        }));
-    }
-
-    private void onGameMessage(Text message, boolean overlay) {
-        if (inMiningIsland() && ABILITY_USED.matcher(Formatting.strip(message.getString())).find()) {
-            readyAtMillis = Util.getMeasuringTimeMs() + COOLDOWN_MILLIS;
-            reminderPending = true;
-        }
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> drillFuel = null));
     }
 
     private void tick(MinecraftClient client) {
-        if (client.player == null || client.world == null || !inMiningIsland()) {
+        if (client.player == null || client.world == null || !MiningAbilityCooldown.inMiningIsland()) {
             drillFuel = null;
             return;
         }
@@ -65,20 +46,11 @@ public final class MiningOverlay implements ClientModInitializer {
         Mining mining = ClientConfig.configuration().mining;
         drillFuel = mining.miningOverlay && mining.miningOverlaySettings.miningDrillFuel
                 ? DrillFuel.read(DrillFix.INSTANCE.latestHeldStack(client)) : null;
-
-        if (reminderPending && remainingMillis() == 0) {
-            reminderPending = false;
-            if (mining.miningAbilityNotifier) {
-                client.inGameHud.setTitleTicks(2, 70, 2);
-                client.inGameHud.setSubtitle(Text.empty());
-                client.inGameHud.setTitle(Text.literal("Mining Ability Ready").formatted(Formatting.GOLD));
-            }
-        }
     }
 
     private void render(DrawContext context, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.world == null || !inMiningIsland() || client.options.hudHidden
+        if (client.player == null || client.world == null || !MiningAbilityCooldown.inMiningIsland() || client.options.hudHidden
                 || client.options.playerListKey.isPressed() || client.getDebugHud().shouldShowDebugHud()) return;
 
         Mining mining = ClientConfig.configuration().mining;
@@ -116,7 +88,7 @@ public final class MiningOverlay implements ClientModInitializer {
     private List<String> lines(Mining.MiningOverlaySettings settings) {
         List<String> lines = new ArrayList<>();
         Location location = SkyblockData.currentLocation();
-        if (settings.miningAbilityCooldown) lines.add(cooldownLine(remainingMillis()));
+        if (settings.miningAbilityCooldown) lines.add(cooldownLine(MiningAbilityCooldown.INSTANCE.remainingMillis()));
         if (settings.miningMithrilPowder && location == Location.DWARVEN) {
             lines.add(Formatting.GRAY + "Mithril Powder: " + Formatting.DARK_GREEN + SkyblockData.mithrilPowder());
         }
@@ -128,16 +100,6 @@ public final class MiningOverlay implements ClientModInitializer {
             for (String commission : SkyblockData.commissions()) lines.add(commissionLine(commission));
         }
         return lines;
-    }
-
-    private static boolean inMiningIsland() {
-        Location location = SkyblockData.currentLocation();
-        return SkyblockData.isSkyblock() && (location == Location.DWARVEN || location == Location.CRYSTAL_HOLLOWS);
-    }
-
-    private long remainingMillis() {
-        long now = Util.getMeasuringTimeMs();
-        return readyAtMillis > now ? readyAtMillis - now : 0;
     }
 
     static String cooldownLine(long remainingMillis) {

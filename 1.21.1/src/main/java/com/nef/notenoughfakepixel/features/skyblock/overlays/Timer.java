@@ -92,7 +92,7 @@ public abstract class Timer implements ClientModInitializer {
                 (context, bounds) -> draw(context, font, icon, preview, color, layout, bounds), updatePosition);
     }
 
-    protected static void notifyPlayer(MinecraftClient client, String message, Formatting color, boolean playSound) {
+    public static void notifyPlayer(MinecraftClient client, String message, Formatting color, boolean playSound) {
         if (client.player == null) return;
         if (playSound) client.player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
         client.inGameHud.setTitleTicks(2, 70, 2);

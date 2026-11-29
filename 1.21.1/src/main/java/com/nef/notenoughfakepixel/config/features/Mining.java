@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
+import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.CrystalHollowsInventoryOverlay;
 import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.WormSpawnTimer;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
@@ -10,7 +11,7 @@ public class Mining {
 
     /* General Mining Settings */
     @Expose
-    @ConfigOption(name = "Enable Mining Ability Notifier", desc = "Notify when mining ability is ready")
+    @ConfigOption(name = "Mining Ability Ready Notifier", desc = "Show a title when your pickaxe ability cooldown ends")
     @ConfigEditorBoolean
     public boolean miningAbilityNotifier = true;
 
@@ -110,7 +111,7 @@ public class Mining {
     public static class CrystalHollows {
 
             @Expose
-            @ConfigOption(name = "Show Scavenged owned", desc = "Shows the scavenged owned in your inventory at Mines of Divan")
+            @ConfigOption(name = "Mines of Divan Overlay", desc = "Show which scavenged tools you carry in the Mines of Divan")
             @ConfigEditorBoolean
             public boolean scavengedOverlay = true;
 
@@ -120,7 +121,7 @@ public class Mining {
             public boolean miningCrystalMap = true;
 
             @Expose
-            @ConfigOption(name = "Metal Detector Waypoint", desc = "Triangulates the possible position for the treasure in Mines of Divan")
+            @ConfigOption(name = "Metal Detector Guesser", desc = "Use detector distance readings to mark possible treasure in the Mines of Divan")
             @ConfigEditorBoolean
             public boolean crystalMetalDetector = true;
 
@@ -135,12 +136,17 @@ public class Mining {
             public boolean crystalWaypoints = true;
 
             @Expose
-            @ConfigOption(name = "Automaton Display", desc = "Shows Automatons close to you")
+            @ConfigOption(name = "Automaton ESP", desc = "Outline nearby Automatons in the configured color")
             @ConfigEditorBoolean
             public boolean crystalShowAutomaton = true;
 
             @Expose
-            @ConfigOption(name = "Powder Mining Notifier", desc = "Notifies in your screen when you found a powder chest")
+            @ConfigOption(name = "Precursor City Overlay", desc = "Show which Automaton parts you carry in Lost Precursor City")
+            @ConfigEditorBoolean
+            public boolean crystalAutomatonOverlay = true;
+
+            @Expose
+            @ConfigOption(name = "Treasure Found Notifier", desc = "Show a title and play a sound when you uncover a treasure chest")
             @ConfigEditorBoolean
             public boolean crystalPowderNotifier = true;
 
@@ -150,7 +156,7 @@ public class Mining {
             public boolean crystalWormNotifier = false;
 
             @Expose
-            @ConfigOption(name = "Treasure Chest Helper", desc = "Shows a square where to aim when a treasure chest spawns")
+            @ConfigOption(name = "Treasure Chest Particle Helper", desc = "Mark where to aim while lockpicking treasure chests")
             @ConfigEditorBoolean
             public boolean lockedTreasureChest = true;
 
@@ -186,7 +192,7 @@ public class Mining {
     public CrystalHollowsMap crystalHollowsMap = new CrystalHollowsMap();
 
     @Expose
-    @Category(name = "Scavenged Overlay Settings", desc = "Settings for Scavenged Overlay")
+    @Category(name = "Mines of Divan Overlay Settings", desc = "Settings for the scavenged tools checklist")
     public ScavengedOverlaySettings scavengedOverlaySettings = new ScavengedOverlaySettings();
 
     @Expose
@@ -198,7 +204,7 @@ public class Mining {
     public WaypointSettings waypointSettings = new WaypointSettings();
 
     @Expose
-    @Category(name = "Automaton Overlay", desc = "Settings for Automaton Overlay")
+    @Category(name = "Automaton Settings", desc = "Settings for the parts checklist and Automaton ESP")
     public AutomatonOverlaySettings automatonOverlaySettings = new AutomatonOverlaySettings();
 
     @Expose
@@ -242,6 +248,11 @@ public class Mining {
 
     public static class ScavengedOverlaySettings {
 
+            @ConfigOption(name = "Edit Position", desc = "Move the Mines of Divan checklist on the HUD")
+            @ConfigEditorButton(buttonText = "Edit")
+            public transient Runnable editScavengedOverlayPos = () -> CrystalHollowsInventoryOverlay.editDivanPosition(
+                    this.scavengedOverlayPos, this.scavengedOverlayScale, position -> this.scavengedOverlayPos = position);
+
             @Expose
             @ConfigOption(name = "Scavenged Overlay Scale", desc = "Scale of the Scavenged Overlay text")
             @ConfigEditorSlider(minValue = 0.5f, maxValue = 5.0f, minStep = 0.1f)
@@ -279,13 +290,18 @@ public class Mining {
 
     public static class AutomatonOverlaySettings {
 
+            @ConfigOption(name = "Edit Position", desc = "Move the Precursor City checklist on the HUD")
+            @ConfigEditorButton(buttonText = "Edit")
+            public transient Runnable editAutomatonOverlayPos = () -> CrystalHollowsInventoryOverlay.editAutomatonPosition(
+                    this.automatonOverlayPos, this.automatonOverlayScale, position -> this.automatonOverlayPos = position);
+
             @Expose
             @ConfigOption(name = "Automaton Overlay Scale", desc = "Scale of the Automaton Overlay text")
             @ConfigEditorSlider(minValue = 0.5f, maxValue = 5.0f, minStep = 0.1f)
             public float automatonOverlayScale = 1.0f;
 
             @Expose
-            @ConfigOption(name = "Automaton Box Color", desc = "Color of the Automaton box")
+            @ConfigOption(name = "Automaton ESP Color", desc = "Color of the Automaton glowing outline")
             @ConfigEditorColour
             public String automatonColor = "0:190:0:255:0";
 

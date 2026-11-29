@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (76.6%)](https://progress-bar.xyz/76/?scale=100&width=350&progress_color=338b33) `164/214 features`
+![1.21 port progress (80.4%)](https://progress-bar.xyz/80/?scale=100&width=350&progress_color=338b33) `172/214 features`
 
 <!-- port-progress:end -->
 
@@ -200,7 +200,7 @@ See the [LICENSE](LICENSE) file for details.
 | Subcategory | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- | --- |
 | General | Drill Animation Reset FIX | X | X |
-| General | Mining Ability ready notifier | X |  |
+| General | Mining Ability ready notifier | X | X |
 | General | Dwarven waypoints | X | X |
 | Mining Overlay | Drill Fuel Overlay | X | X |
 | Mining Overlay | Mining Ability cooldown Overlay | X | X |
@@ -211,16 +211,16 @@ See the [LICENSE](LICENSE) file for details.
 | Crystal Hollows | Crystal Hollows Map | X | X |
 | Crystal Hollows | Crystal Hollows Waypoints | X | X |
 | Crystal Hollows | FullBlock glass panes | X | X |
-| Crystal Hollows | Treasure Found notifier | X |  |
-| Crystal Hollows | Precursor City Overlay | X |  |
-| Crystal Hollows | Automaton Overlay | X |  |
+| Crystal Hollows | Treasure Found notifier | X | X |
+| Crystal Hollows | Precursor City Overlay | X | X |
+| Crystal Hollows | Automaton Overlay | X | X |
 | Crystal Hollows | Metal Detector Guesser | X |  |
-| Crystal Hollows | Worm Notifier | X |  |
-| Crystal Hollows | Mines of Divan Overlay | X |  |
-| Crystal Hollows | Treasure chest particle helper | X |  |
+| Crystal Hollows | Worm Notifier | X | X |
+| Crystal Hollows | Mines of Divan Overlay | X | X |
+| Crystal Hollows | Treasure chest particle helper | X | X |
 | Crystal Hollows | Worm spawn timer | X | X |
 | Crystal Hollows | Heat notifier | X | X |
-| Crystal Hollows | Chest tracker | X |  |
+| Crystal Hollows | Chest tracker | X | X |
 | Dwarven Mines | Reveal invisible Ghosts | X | X |
 | Dwarven Mines | Suppress Don Espresso messages | X | X |
 

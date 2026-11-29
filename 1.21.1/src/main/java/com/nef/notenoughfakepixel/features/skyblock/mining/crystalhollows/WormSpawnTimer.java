@@ -48,7 +48,7 @@ public final class WormSpawnTimer extends Timer {
         spawnWorld = client.world;
         goal = System.currentTimeMillis() + 30_000;
         if (ClientConfig.configuration().mining.crystalHollows.crystalWormNotifier) {
-            notifyPlayer(client, "Worm", Formatting.GREEN, true);
+            notifyPlayer(client, "Worm", Formatting.RED, true);
         }
     }
 

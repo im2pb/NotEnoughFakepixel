@@ -87,7 +87,7 @@ public final class VisualCooldowns implements ClientModInitializer {
         cooldowns.put(key, new Cooldown(stack.copy(), name, expiresAt));
     }
 
-    static int reportedSeconds(String line) {
+    public static int reportedSeconds(String line) {
         var match = COOLDOWN.matcher(line);
         if (!match.matches()) return 0;
         try {

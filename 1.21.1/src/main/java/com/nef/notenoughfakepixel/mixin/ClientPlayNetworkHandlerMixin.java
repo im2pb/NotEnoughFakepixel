@@ -12,6 +12,8 @@ import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSo
 import com.nef.notenoughfakepixel.features.skyblock.fishing.FishingAlert;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.mining.DrillFix;
+import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.CrystalHollowsChests;
+import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.treasure.MetalDetectorGuesser;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.inventory.equipment.EquipmentOverlay;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerAlerts;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.VoidgloomBeacons;
@@ -67,6 +69,8 @@ abstract class ClientPlayNetworkHandlerMixin {
         var client = MinecraftClient.getInstance();
         VoidgloomBeacons.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
         FirstDeviceSolver.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
+        CrystalHollowsChests.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
+        MetalDetectorGuesser.INSTANCE.observeBlock(client, packet.getPos(), packet.getState());
     }
 
     @Inject(method = "onChunkDeltaUpdate", at = @At("RETURN"))
@@ -74,6 +78,8 @@ abstract class ClientPlayNetworkHandlerMixin {
         var client = MinecraftClient.getInstance();
         VoidgloomBeacons.INSTANCE.observeChunkDelta(client, packet);
         FirstDeviceSolver.INSTANCE.observeChunkDelta(client, packet);
+        CrystalHollowsChests.INSTANCE.observeChunkDelta(client, packet);
+        MetalDetectorGuesser.INSTANCE.observeChunkDelta(client, packet);
     }
 
     @WrapOperation(method = "onPlayerPositionLook", at = @At(value = "INVOKE",
@@ -87,8 +93,9 @@ abstract class ClientPlayNetworkHandlerMixin {
     @Inject(method = "onParticle", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V"),
             cancellable = true)
-    private void nef$skipAbilityParticles(ParticleS2CPacket packet, CallbackInfo callback) {
-        if (CombatVisuals.hideExplosionParticle(packet) || AbilityEffects.hideMidasParticle(packet)) callback.cancel();
+    private void nef$replaceFeatureParticles(ParticleS2CPacket packet, CallbackInfo callback) {
+        if (CombatVisuals.hideExplosionParticle(packet) || AbilityEffects.hideMidasParticle(packet)
+                || CrystalHollowsChests.INSTANCE.replaceParticle(MinecraftClient.getInstance(), packet)) callback.cancel();
     }
 
     @Inject(method = "onParticle", at = @At("RETURN"))

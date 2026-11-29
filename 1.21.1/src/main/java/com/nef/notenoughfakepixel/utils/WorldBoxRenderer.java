@@ -16,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 import java.util.Collection;
 import java.util.List;
 import java.util.OptionalDouble;
+import java.util.function.IntUnaryOperator;
 
 public final class WorldBoxRenderer implements AutoCloseable {
     private BufferAllocator allocator;
@@ -58,6 +59,10 @@ public final class WorldBoxRenderer implements AutoCloseable {
     }
 
     public void drawPath(WorldRenderContext context, List<Vec3d> path, int color, boolean throughWalls) {
+        drawPath(context, path, index -> color, throughWalls);
+    }
+
+    public void drawPath(WorldRenderContext context, List<Vec3d> path, IntUnaryOperator colorAt, boolean throughWalls) {
         if (path.size() < 2 || context.matrixStack() == null) return;
         prepareBuffer();
 
@@ -73,12 +78,45 @@ public final class WorldBoxRenderer implements AutoCloseable {
                 Vec3d from = path.get(i - 1).subtract(camera);
                 Vec3d to = path.get(i).subtract(camera);
                 Vec3d direction = to.subtract(from).normalize();
-                vertices.vertex(matrix, (float) from.x, (float) from.y, (float) from.z).color(color)
+                vertices.vertex(matrix, (float) from.x, (float) from.y, (float) from.z).color(colorAt.applyAsInt(i - 1))
                         .normal(matrix, (float) direction.x, (float) direction.y, (float) direction.z);
-                vertices.vertex(matrix, (float) to.x, (float) to.y, (float) to.z).color(color)
+                vertices.vertex(matrix, (float) to.x, (float) to.y, (float) to.z).color(colorAt.applyAsInt(i))
                         .normal(matrix, (float) direction.x, (float) direction.y, (float) direction.z);
             }
             consumers.draw();
+        } finally {
+            if (depthWasEnabled) RenderSystem.enableDepthTest();
+            else RenderSystem.disableDepthTest();
+        }
+    }
+
+    public void drawBillboards(WorldRenderContext context, Collection<Vec3d> points, float size, int color) {
+        if (points.isEmpty() || context.matrixStack() == null) return;
+        prepareBuffer();
+
+        var matrices = context.matrixStack();
+        var camera = context.camera();
+        float half = size / 2;
+        boolean depthWasEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        try {
+            RenderSystem.disableDepthTest();
+            for (var point : points) {
+                matrices.push();
+                try {
+                    var offset = point.subtract(camera.getPos());
+                    matrices.translate(offset.x, offset.y, offset.z);
+                    matrices.multiply(camera.getRotation());
+                    var matrix = matrices.peek();
+                    var vertices = consumers.getBuffer(Layers.THROUGH_WALL_FILL);
+                    vertices.vertex(matrix, -half, -half, 0).color(color);
+                    vertices.vertex(matrix, -half, half, 0).color(color);
+                    vertices.vertex(matrix, half, -half, 0).color(color);
+                    vertices.vertex(matrix, half, half, 0).color(color);
+                    consumers.draw();
+                } finally {
+                    matrices.pop();
+                }
+            }
         } finally {
             if (depthWasEnabled) RenderSystem.enableDepthTest();
             else RenderSystem.disableDepthTest();

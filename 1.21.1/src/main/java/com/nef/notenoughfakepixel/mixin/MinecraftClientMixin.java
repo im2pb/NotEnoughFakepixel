@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SpiritLeapScreen;
+import com.nef.notenoughfakepixel.features.skyblock.mining.MiningAbilityCooldown;
 import com.nef.notenoughfakepixel.features.skyblock.qol.VisualCooldowns;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import com.nef.notenoughfakepixel.utils.EntityGlow;
@@ -27,7 +28,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MinecraftClientMixin {
     @Inject(method = "doItemUse", at = @At("HEAD"))
     private void nef$trackCooldownUse(CallbackInfo callback) {
-        VisualCooldowns.INSTANCE.recordUse(((MinecraftClient) (Object) this).player);
+        var player = ((MinecraftClient) (Object) this).player;
+        VisualCooldowns.INSTANCE.recordUse(player);
+        MiningAbilityCooldown.INSTANCE.recordUse(player);
     }
 
     @Inject(method = "doAttack", at = @At("HEAD"))
