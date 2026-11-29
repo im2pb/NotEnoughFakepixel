@@ -1082,6 +1082,10 @@ public class RenderUtils {
     }
 
     public static void renderWaypointText(String str, BlockPos loc, float partialTicks, boolean showDistance) {
+        renderWaypointText(str, loc, partialTicks, showDistance, 0xFFFFFFFF);
+    }
+
+    public static void renderWaypointText(String str, BlockPos loc, float partialTicks, boolean showDistance, int color) {
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
@@ -1109,7 +1113,7 @@ public class RenderUtils {
         float scale = 2.0F;
         GlStateManager.scale(scale, scale, scale);
 
-        drawNametag(str);
+        drawNametag(str, color);
 
         GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(mc.getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
@@ -1125,6 +1129,10 @@ public class RenderUtils {
     }
 
     public static void drawNametag(String str) {
+        drawNametag(str, 0xFFFFFFFF);
+    }
+
+    private static void drawNametag(String str, int color) {
         FontRenderer fontrenderer = mc.fontRendererObj;
         float f = 1.6F;
         float f1 = 0.016666668F * f;
@@ -1152,9 +1160,9 @@ public class RenderUtils {
         worldrenderer.pos(j + 1, -1, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
         tessellator.draw();
         GlStateManager.enableTexture2D();
-        fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, 0, 553648127);
+        fontrenderer.drawString(str, -j, 0, 0x20000000 | (color & 0xFFFFFF));
         GlStateManager.depthMask(true);
-        fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, 0, -1);
+        fontrenderer.drawString(str, -j, 0, 0xFF000000 | color);
         GlStateManager.enableDepth();
         GlStateManager.enableBlend();
         GL11.glEnable(GL11.GL_LIGHTING);

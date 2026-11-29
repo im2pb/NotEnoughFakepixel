@@ -1,8 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints;
 
 import com.google.gson.*;
-import com.nef.notenoughfakepixel.config.gui.Config;
-import com.nef.notenoughfakepixel.utils.ColorUtils;
 
 import java.lang.reflect.Type;
 import java.util.UUID;
@@ -20,9 +18,9 @@ public final class ChWaypointAdapter implements JsonDeserializer<ChWaypoint>, Js
         String name = getAsString(o, "name", "Waypoint");
 
         Boolean temporary = o.has("temporary") ? o.get("temporary").getAsBoolean() : Boolean.FALSE;
-        Integer colorRgb = o.has("colorRgb")
-                ? o.get("colorRgb").getAsInt()
-                : ColorUtils.getColor(Config.feature.mining.waypointSettings.crystalWaypointColor).getRGB();
+        Integer colorRgb = o.has("colorRgb") && !o.get("colorRgb").isJsonNull() ? o.get("colorRgb").getAsInt() : null;
+        // The old Forge writer stored the default black beam color and omitted the visibility field.
+        if (!o.has("toggled") && Integer.valueOf(0xFF000000).equals(colorRgb)) colorRgb = null;
         Boolean toggled = o.has("toggled") ? o.get("toggled").getAsBoolean() : Boolean.TRUE;
 
         return new ChWaypoint(x, y, z, id, name, temporary, colorRgb, toggled);
@@ -37,7 +35,8 @@ public final class ChWaypointAdapter implements JsonDeserializer<ChWaypoint>, Js
         o.addProperty("id", src.getId());
         o.addProperty("name", src.getName());
         o.addProperty("temporary", src.isTemporarySafe());
-        o.addProperty("colorRgb", src.getColorRgbOrDefault());
+        if (src.getColorRgb() != null) o.addProperty("colorRgb", src.getColorRgb());
+        o.addProperty("toggled", src.isToggledSafe());
         return o;
     }
 

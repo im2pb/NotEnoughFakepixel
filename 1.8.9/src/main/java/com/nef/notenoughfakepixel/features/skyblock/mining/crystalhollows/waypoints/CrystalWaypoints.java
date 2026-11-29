@@ -59,22 +59,15 @@ public class CrystalWaypoints {
                             w = new ChWaypoint(w.getX(), w.getY(), w.getZ(),
                                     UUID.randomUUID().toString(),
                                     w.getName() != null ? w.getName() : "Waypoint",
-                                    w.isTemporarySafe(), w.getColorRgbOrDefault(), w.isToggledSafe() );
+                                    w.isTemporarySafe(), w.getColorRgb(), w.isToggledSafe() );
                             migrated = true;
                         }
 
-                        // Fixing potential issues with old waypoints
-                        boolean needsRewrite = false;
-                        Boolean tmp = w.isTemporarySafe();
-                        int color = w.getColorRgbOrDefault();
-                        // if any is null/invalid, set to default and mark for rewrite
-                        if (w.getClass() == ChWaypoint.class) {}
                         map.put(w.getId(), new ChWaypoint(
                                 w.getX(), w.getY(), w.getZ(),
                                 w.getId(), w.getName() != null ? w.getName() : "Waypoint",
-                                tmp, color, w.isToggledSafe()
+                                w.isTemporarySafe(), w.getColorRgb(), w.isToggledSafe()
                         ));
-                        if (needsRewrite) migrated = true;
                     }
                     waypoints.addAll(map.values());
                 }
@@ -111,11 +104,11 @@ public class CrystalWaypoints {
     public synchronized void saveForce() {
         initFile();
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
-        try (Writer w = new BufferedWriter(new OutputStreamWriter(
-                Files.newOutputStream(tmp.toPath(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING),
-                StandardCharsets.UTF_8))) {
-            gson.toJson(waypoints, w);
-            w.flush();
+        try {
+            try (Writer w = Files.newBufferedWriter(tmp.toPath(), StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                gson.toJson(waypoints, w);
+            }
             try {
                 Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ex) {

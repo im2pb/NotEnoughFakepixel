@@ -15,7 +15,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
-import java.awt.*;
+import java.util.List;
 import java.util.regex.Matcher;
 
 @RegisterEvents
@@ -52,18 +52,23 @@ public class ChWaypointEvents {
     public void onRenderWorldLast(RenderWorldLastEvent event) {
         if (!SkyblockData.getCurrentLocation().equals(Location.CRYSTAL_HOLLOWS) || !Config.feature.mining.crystalHollows.crystalWaypoints) return;
 
+        List<ChWaypoint> waypoints = CrystalWaypoints.getInstance().getAll();
         if (Config.feature.mining.waypointSettings.crystalWaypointsBeacons) {
-            Color color = ColorUtils.getColor(Config.feature.mining.waypointSettings.crystalWaypointColor);
-            for (ChWaypoint waypoint : CrystalWaypoints.getInstance().getAll()) {
-                if (Boolean.FALSE.equals(waypoint.toggled)) continue;
-                RenderUtils.renderBeaconBeam(new BlockPos(waypoint.x, waypoint.y, waypoint.z), color.getRGB(), 1, event.partialTicks);
+            int defaultColor = ColorUtils.getColor(Config.feature.mining.waypointSettings.crystalWaypointColor).getRGB();
+            for (ChWaypoint waypoint : waypoints) {
+                if (!waypoint.isToggledSafe()) continue;
+                Integer color = waypoint.getColorRgb();
+                RenderUtils.renderBeaconBeam(new BlockPos(waypoint.x, waypoint.y, waypoint.z),
+                        color == null ? defaultColor : color, 1, event.partialTicks);
             }
         }
 
         if (Config.feature.mining.waypointSettings.crystalWaypointsNames) {
-            for (ChWaypoint waypoint : CrystalWaypoints.getInstance().getAll()) {
-                if (Boolean.FALSE.equals(waypoint.toggled)) continue;
-                RenderUtils.renderWaypointText(waypoint.getName() ,new BlockPos(waypoint.x, waypoint.y + 3, waypoint.z), event.partialTicks);
+            for (ChWaypoint waypoint : waypoints) {
+                if (!waypoint.isToggledSafe()) continue;
+                Integer color = waypoint.getColorRgb();
+                RenderUtils.renderWaypointText(waypoint.name, new BlockPos(waypoint.x, waypoint.y + 3, waypoint.z),
+                        event.partialTicks, true, color == null ? 0xFFFFFFFF : color);
             }
         }
 
