@@ -19,7 +19,15 @@ public final class DungeonAlerts implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientReceiveMessageEvents.GAME.register(DungeonAlerts::onGameMessage);
+        ClientReceiveMessageEvents.GAME_CANCELED.register(DungeonAlerts::onGameMessage);
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !DungeonContext.active()
+                || !ClientConfig.configuration().dungeons.general.dungeonsMuteIrrelevantMessages || !isBossDialogue(message));
         ClientTickEvents.END_CLIENT_TICK.register(DungeonAlerts::closeSecretChest);
+    }
+
+    static boolean isBossDialogue(Text message) {
+        String line = Formatting.strip(message.getString()).stripLeading();
+        return line.startsWith("[BOSS]") || line.startsWith("[CROWD]");
     }
 
     private static void onGameMessage(Text message, boolean overlay) {

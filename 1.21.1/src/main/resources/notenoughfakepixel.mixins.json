@@ -20,6 +20,7 @@
         "HandledScreenMixin",
         "HeldItemRendererMixin",
         "InGameHudMixin",
+        "ItemEntityRendererMixin",
         "KeyboardMixin",
         "LightningEntityMixin",
         "LightmapTextureManagerMixin",

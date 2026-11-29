@@ -45,7 +45,7 @@ public class Dungeons {
     public MasterMode7 masterMode7 = new MasterMode7();
 
     @Expose
-    @ConfigOption(name = "Highlight WitherDoors", desc = "Box wither doors")
+    @ConfigOption(name = "Highlight Wither Doors", desc = "Outline locked Wither and Blood doors and show when your party has the matching key")
     @ConfigEditorBoolean
     public boolean dungeonsWitherDoors = true;
 
@@ -81,7 +81,7 @@ public class Dungeons {
         public boolean dungeonsKeyTracers = true;
 
         @Expose
-        @ConfigOption(name = "Mute Irrelevant Messages", desc = "Mute bosses and crowd dialogs in chat")
+        @ConfigOption(name = "Mute Irrelevant Dungeon Messages", desc = "Hide boss and crowd dialogue from dungeon chat")
         @ConfigEditorBoolean
         public boolean dungeonsMuteIrrelevantMessages = true;
 
@@ -380,7 +380,7 @@ public class Dungeons {
 
     public static class ScoreAndSecrets {
         @Expose
-        @ConfigOption(name = "S+ Notifier", desc = "Notify when S+ is virtually reached.")
+        @ConfigOption(name = "S+ Reminder", desc = "Show a title and play a sound when the estimated score reaches 300")
         @ConfigEditorBoolean
         public boolean dungeonsSPlusNotifier = true;
 
@@ -433,7 +433,7 @@ public class Dungeons {
         public boolean dungeonsSNotifier = true;
 
         @Expose
-        @ConfigOption(name = "S+ Message on Chat", desc = "Send a message when dungeon is about to be done.")
+        @ConfigOption(name = "S+ Message on Chat", desc = "Announce 300 estimated score once in party chat")
         @ConfigEditorBoolean
         public boolean dungeonsSPlusMessage = true;
 
@@ -441,6 +441,19 @@ public class Dungeons {
         @ConfigOption(name = "Custom S+ Message", desc = "Custom message for S+ notification.")
         @ConfigEditorText
         public String dungeonsSPlusCustom = "";
+
+        @Expose
+        @ConfigOption(name = "Secret Overlay", desc = "Show the number and percentage of secrets found on a separate HUD panel")
+        @ConfigEditorBoolean
+        public boolean dungeonsSecretOverlay = false;
+
+        @Expose
+        public Position secretOverlayPosition = new Position(-10, 10);
+
+        @ConfigOption(name = "Edit Secret Overlay Position", desc = "Move the secret counter on the HUD")
+        @ConfigEditorButton(buttonText = "Edit")
+        public transient Runnable editSecretOverlayPosition = () -> ScoreOverlay.editSecretPosition(
+                secretOverlayPosition, scoreOverlayScale, scoreOverlayBackgroundColor, position -> secretOverlayPosition = position);
 
         @Expose
         @ConfigOption(name = "Show Item Secrets and Wither Essences", desc = "Show item secrets and wither essences through walls.")

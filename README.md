@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (80.4%)](https://progress-bar.xyz/80/?scale=100&width=350&progress_color=338b33) `172/214 features`
+![1.21 port progress (84.6%)](https://progress-bar.xyz/84/?scale=100&width=350&progress_color=338b33) `181/214 features`
 
 <!-- port-progress:end -->
 
@@ -155,20 +155,20 @@ See the [LICENSE](LICENSE) file for details.
 | General | Blood ready title | X | X |
 | General | Boulder Solver | X | X |
 | General | Silverfish Solver | X | X |
-| General | Wither doors highlight | X |  |
-| General | Teleport maze Solver | X |  |
+| General | Wither doors highlight | X | X |
+| General | Teleport maze Solver | X | X |
 | General | Terminal waypoints | X | X |
-| General | Custom S+ message | X |  |
-| General | Spirit bow tracer | X |  |
+| General | Custom S+ message | X | X |
+| General | Spirit bow tracer | X | X |
 | General | Dungeon Map | X | X |
 | General | Three Weirdos Solver | X | X |
 | General | Auto close secret chests | X | X |
 | General | "Unable to locate sign" hidden | X | X |
-| General | S+ reminder | X |  |
+| General | S+ reminder | X | X |
 | General | Score overlay | X | X |
-| General | Secret overlay | X |  |
-| General | Wither and Blood key tracers | X |  |
-| General | Mute irrelevant dungeon messages | X |  |
+| General | Secret overlay | X | X |
+| General | Wither and Blood key tracers | X | X |
+| General | Mute irrelevant dungeon messages | X | X |
 | General | Dungeon salvage protection | X | X |
 | General | Correct Livid finder | X | X |
 | General | Highlight opened Croesus chests | X | X |
@@ -214,7 +214,7 @@ See the [LICENSE](LICENSE) file for details.
 | Crystal Hollows | Treasure Found notifier | X | X |
 | Crystal Hollows | Precursor City Overlay | X | X |
 | Crystal Hollows | Automaton Overlay | X | X |
-| Crystal Hollows | Metal Detector Guesser | X |  |
+| Crystal Hollows | Metal Detector Guesser | X | X |
 | Crystal Hollows | Worm Notifier | X | X |
 | Crystal Hollows | Mines of Divan Overlay | X | X |
 | Crystal Hollows | Treasure chest particle helper | X | X |

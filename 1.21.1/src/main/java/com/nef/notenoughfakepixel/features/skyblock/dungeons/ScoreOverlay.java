@@ -31,6 +31,7 @@ public final class ScoreOverlay implements ClientModInitializer {
     private static final ScoreOverlay INSTANCE = new ScoreOverlay();
 
     private final ConfigColor background = new ConfigColor();
+    private final DungeonScoreReminder reminder = new DungeonScoreReminder();
     private int failedPuzzles;
     private boolean spiritPet;
     private boolean bloodOpen;
@@ -58,6 +59,9 @@ public final class ScoreOverlay implements ClientModInitializer {
         var estimate = DungeonScore.estimate(SkyblockData.currentFloor(), SkyblockData.clearedPercentage(),
                 SkyblockData.dungeonRunStats(), failedPuzzles, spiritPet, bloodOpen, SkyblockData.isMayor(Mayor.PAUL));
         if (!finished || score.total() < 0 || estimate.total() >= 0) updateScore(estimate);
+        if (!finished && (estimate.total() >= 0 || estimate.sPlusSecretTarget() == DungeonScore.INSUFFICIENT_POINTS)) {
+            reminder.update(client, estimate, ClientConfig.configuration().dungeons.scoreSecrets);
+        }
     }
 
     private void onMessage(Text message, boolean overlay) {
@@ -76,6 +80,7 @@ public final class ScoreOverlay implements ClientModInitializer {
     private void reset() {
         failedPuzzles = 0;
         spiritPet = bloodOpen = finished = false;
+        reminder.reset();
         updateScore(DungeonScore.EMPTY);
     }
 
@@ -93,11 +98,41 @@ public final class ScoreOverlay implements ClientModInitializer {
                 || client.currentScreen instanceof OverlayPositionEditor) return;
 
         var settings = ClientConfig.configuration().dungeons.scoreSecrets;
-        if (!settings.dungeonsScoreOverlay) return;
-        var lines = settings.dungeonsScoreSimple ? simpleLines : detailedLines;
-        var layout = layout(client.textRenderer, lines, settings.scoreOverlayScale);
-        var bounds = layout.bounds(settings.scoreOverlayPosition, context.getScaledWindowWidth(), context.getScaledWindowHeight());
-        draw(context, client.textRenderer, lines, layout, bounds, background.resolve(settings.scoreOverlayBackgroundColor));
+        if (!settings.dungeonsScoreOverlay && !settings.dungeonsSecretOverlay) return;
+
+        var font = client.textRenderer;
+        int color = background.resolve(settings.scoreOverlayBackgroundColor);
+        if (settings.dungeonsScoreOverlay) {
+            drawPanel(context, font, settings.dungeonsScoreSimple ? simpleLines : detailedLines,
+                    settings.scoreOverlayPosition, settings.scoreOverlayScale, color);
+        }
+        var dungeon = SkyblockData.dungeonRunStats();
+        if (settings.dungeonsSecretOverlay && (dungeon.secretsFound() >= 0 || dungeon.secretsPercent() >= 0)) {
+            drawPanel(context, font, List.of(secretProgress(dungeon.secretsFound(), dungeon.secretsPercent())),
+                    settings.secretOverlayPosition, settings.scoreOverlayScale, color);
+        }
+    }
+
+    private static void drawPanel(DrawContext context, TextRenderer font, List<Text> lines,
+                                  Position position, float scale, int color) {
+        var layout = layout(font, lines, scale);
+        var bounds = layout.bounds(position, context.getScaledWindowWidth(), context.getScaledWindowHeight());
+        draw(context, font, lines, layout, bounds, color);
+    }
+
+    public static void editSecretPosition(Position position, float scale, String background, Consumer<Position> updatePosition) {
+        var font = MinecraftClient.getInstance().textRenderer;
+        var preview = List.of(secretProgress(23, 87.5));
+        var layout = layout(font, preview, scale);
+        int color = INSTANCE.background.resolve(background);
+        OverlayPositionEditor.open("Dungeon Secret Overlay", position, layout,
+                (context, bounds) -> draw(context, font, preview, layout, bounds, color), updatePosition);
+    }
+
+    static Text secretProgress(int count, double percentage) {
+        String value = count < 0 ? percent(percentage) : count + (percentage >= 0 ? " (" + percent(percentage) + ")" : "");
+        return Text.literal("Secrets found ").formatted(Formatting.GRAY)
+                .append(Text.literal(value).formatted(Formatting.AQUA));
     }
 
     public static void editPosition(Position position, float scale, String background, boolean simple,

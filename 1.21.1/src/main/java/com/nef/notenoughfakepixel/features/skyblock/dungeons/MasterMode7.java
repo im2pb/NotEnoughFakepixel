@@ -64,6 +64,7 @@ public final class MasterMode7 implements ClientModInitializer {
     public void onInitializeClient() {
         EntityGlow.register(this::dragonGlow);
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
+        ClientReceiveMessageEvents.GAME_CANCELED.register(this::onMessage);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         WorldRenderEvents.LAST.register(this::render);

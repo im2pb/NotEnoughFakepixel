@@ -59,6 +59,7 @@ record SkyblockTabList(
         int mithril = 0;
         int gemstone = 0;
         double secretPercent = -1;
+        int secretsFound = -1;
         int deaths = -1;
         int elapsed = -1;
         int crypts = -1;
@@ -95,6 +96,10 @@ record SkyblockTabList(
                     case "Secrets Found" -> {
                         double parsed = DungeonRunStats.parseSecrets(value);
                         if (parsed >= 0) secretPercent = parsed;
+                        else {
+                            int count = SkyblockText.parseNonnegativeInt(value);
+                            if (count >= 0) secretsFound = count;
+                        }
                     }
                     case "Deaths" -> {
                         int parsed = DungeonRunStats.parseDeaths(value);
@@ -171,7 +176,7 @@ record SkyblockTabList(
         boolean sandbox = serverId.toLowerCase(Locale.ROOT).contains("_sandbox");
         return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, mithril, gemstone,
                 List.copyOf(commissions), pests, visitors, milestones,
-                location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts) : DungeonRunStats.EMPTY);
+                location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts, secretsFound) : DungeonRunStats.EMPTY);
     }
 
     boolean indicatesSkyblock() {

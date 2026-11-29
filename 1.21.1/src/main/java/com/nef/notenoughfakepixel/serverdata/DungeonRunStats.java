@@ -2,8 +2,12 @@ package com.nef.notenoughfakepixel.serverdata;
 
 import java.util.regex.Pattern;
 
-public record DungeonRunStats(double secretsPercent, int deaths, int elapsedSeconds, int crypts) {
+public record DungeonRunStats(double secretsPercent, int deaths, int elapsedSeconds, int crypts, int secretsFound) {
     public static final DungeonRunStats EMPTY = new DungeonRunStats(-1, -1, -1, -1);
+
+    public DungeonRunStats(double secretsPercent, int deaths, int elapsedSeconds, int crypts) {
+        this(secretsPercent, deaths, elapsedSeconds, crypts, -1);
+    }
 
     private static final Pattern PERCENT = Pattern.compile("([0-9]{1,3}(?:\\.[0-9]+)?)\\s*%");
     private static final Pattern DEATHS = Pattern.compile("([0-9,]+)(?:\\s*\\(\\s*([0-9,]+)\\s*\\))?");
