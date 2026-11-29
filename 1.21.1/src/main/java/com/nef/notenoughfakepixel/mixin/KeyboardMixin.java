@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.mixin;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints.CrystalHollowsWaypoints;
+import com.nef.notenoughfakepixel.features.skyblock.qol.customaliases.CustomAliases;
 import com.nef.notenoughfakepixel.features.skyblock.qol.shortcuts.SkyblockShortcuts;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
@@ -22,7 +23,8 @@ abstract class KeyboardMixin {
                                             CallbackInfo callback) {
         if (window == client.getWindow().getHandle() && ((DianaContext.active() && DianaBurrows.INSTANCE.warpKey(client, key, action))
                 || CrystalHollowsWaypoints.handleKey(client, key, action)
-                || SkyblockShortcuts.handleKey(client, key, action))) {
+                || SkyblockShortcuts.handleKey(client, key, action)
+                || CustomAliases.INSTANCE.handleKey(client, key, action))) {
             callback.cancel();
         }
     }

@@ -6,6 +6,7 @@ import com.nef.notenoughfakepixel.alerts.Alerts;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.RelicWaypoints;
 import com.nef.notenoughfakepixel.features.skyblock.qol.DarkAhTimer;
+import com.nef.notenoughfakepixel.features.skyblock.qol.customaliases.CustomAliases;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
 
@@ -14,6 +15,10 @@ public class QualityOfLife {
     @ConfigOption(name = "NEF Alerts", desc = "Create custom alerts for matching chat messages.")
     @ConfigEditorButton(buttonText = "Edit")
     public transient Runnable nefAlerts = Alerts::open;
+
+    @ConfigOption(name = "NEF Aliases", desc = "Create short commands and optional keybinds")
+    @ConfigEditorButton(buttonText = "Edit")
+    public transient Runnable nefAlias = CustomAliases::open;
 
     @Expose
     //@ConfigOption(name = "NEF Capes", desc = "Choose from a variety of capes provided by nef")
