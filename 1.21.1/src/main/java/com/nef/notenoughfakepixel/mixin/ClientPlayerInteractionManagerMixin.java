@@ -6,6 +6,7 @@ import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.SpiritLeapAnnouncements;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.ThirdDeviceSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
@@ -46,6 +47,7 @@ abstract class ClientPlayerInteractionManagerMixin {
 
         var click = SlotLocking.INSTANCE.checkClick(syncId, slotId, button, action, player);
         if (click != null && (player != client.player || !SalvageProtection.blocksClick(client, syncId, click.slotId()))) {
+            SpiritLeapAnnouncements.INSTANCE.recordClick(client, player, syncId, click.slotId(), click.action());
             original.call(syncId, click.slotId(), click.button(), click.action(), player);
             PagedMenuTracker.slotClicked(client, syncId, click.slotId());
         }

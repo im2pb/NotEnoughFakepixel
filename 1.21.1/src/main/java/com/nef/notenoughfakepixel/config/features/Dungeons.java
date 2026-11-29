@@ -111,7 +111,7 @@ public class Dungeons {
         public boolean dungeonsSpiritLeapGUI = true;
 
         @Expose
-        @ConfigOption(name = "Announce Leaped to Player", desc = "Announce leaped to player in party chat.")
+        @ConfigOption(name = "Spirit Leap Announcements", desc = "Announce the teammate you leaped to in party chat")
         @ConfigEditorBoolean
         public boolean dungeonsLeapAnnounce = true;
 
@@ -390,7 +390,7 @@ public class Dungeons {
         public boolean dungeonsScoreOverlay = true;
 
         @Expose
-        @ConfigOption(name = "Simple Score Overlay", desc = "Enable the dungeon simple score overlay.")
+        @ConfigOption(name = "Simple Score Overlay", desc = "Show only estimated score and secret progress when Score Overlay is enabled")
         @ConfigEditorBoolean
         public boolean dungeonsScoreSimple = true;
 

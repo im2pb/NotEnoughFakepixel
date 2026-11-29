@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 record SkyblockTabList(
-        Location location, String serverId, Area area, boolean sandbox, boolean hasArea, Mayor mayor,
+        Location location, String serverId, Area area, boolean sandbox, boolean hasArea, Mayor mayor, String profile,
         int mithril, int gemstone, List<String> commissions, HashMap<Integer, Integer> pests,
         List<String> visitors, List<String> milestones, DungeonRunStats dungeonStats
 ) {
@@ -51,6 +51,7 @@ record SkyblockTabList(
 
     static SkyblockTabList parse(List<Text> rows) {
         String serverId = "";
+        String profile = null;
         Area area = Area.NONE;
         boolean dungeon = false;
         boolean hasArea = false;
@@ -93,6 +94,9 @@ record SkyblockTabList(
                 String label = line.substring(0, colon);
                 String value = line.substring(colon + 1).strip();
                 switch (label) {
+                    case "Profile" -> {
+                        if (!value.isEmpty()) profile = value;
+                    }
                     case "Secrets Found" -> {
                         double parsed = DungeonRunStats.parseSecrets(value);
                         if (parsed >= 0) secretPercent = parsed;
@@ -174,7 +178,7 @@ record SkyblockTabList(
         }
         Location location = dungeon ? Location.DUNGEON : Location.fromServerId(serverId);
         boolean sandbox = serverId.toLowerCase(Locale.ROOT).contains("_sandbox");
-        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, mithril, gemstone,
+        return new SkyblockTabList(location, serverId, area, sandbox, hasArea, mayor != null ? mayor : electionWinner, profile, mithril, gemstone,
                 List.copyOf(commissions), pests, visitors, milestones,
                 location.isDungeon() ? new DungeonRunStats(secretPercent, deaths, elapsed, crypts, secretsFound) : DungeonRunStats.EMPTY);
     }

@@ -73,11 +73,12 @@ public final class DungeonSecrets implements ClientModInitializer {
     static boolean secretItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (SECRET_ITEMS.contains(SkyblockItemData.id(stack))) return true;
+        String name = displayName(stack);
         if (stack.isOf(Items.PLAYER_HEAD)) {
             UUID owner = profileId(stack);
-            return owner != null && SECRET_HEADS.contains(owner);
+            return (owner != null && SECRET_HEADS.contains(owner))
+                    || name.equalsIgnoreCase("Training Weights") || name.equalsIgnoreCase("Treasure Talisman");
         }
-        String name = Formatting.strip(stack.getName().getString());
         return (stack.isOf(Items.SHEARS) && name.equalsIgnoreCase("Defuse Kit"))
                 || (stack.getItem() instanceof SpawnEggItem
                 && (name.equalsIgnoreCase("Decoy") || name.equalsIgnoreCase("Inflatable Jerry")));
@@ -86,7 +87,12 @@ public final class DungeonSecrets implements ClientModInitializer {
     static boolean witherEssence(ItemStack stack) {
         if (!stack.isOf(Items.PLAYER_HEAD)) return false;
         String id = SkyblockItemData.id(stack);
-        return id.equals("ESSENCE_WITHER") || id.equals("WITHER_ESSENCE") || WITHER_ESSENCE_HEAD.equals(profileId(stack));
+        return id.equals("ESSENCE_WITHER") || id.equals("WITHER_ESSENCE") || WITHER_ESSENCE_HEAD.equals(profileId(stack))
+                || displayName(stack).equalsIgnoreCase("Wither Essence");
+    }
+
+    private static String displayName(ItemStack stack) {
+        return Formatting.strip(stack.getName().getString()).strip();
     }
 
     private static UUID profileId(ItemStack stack) {

@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -27,6 +28,7 @@ import java.util.regex.Pattern;
 public final class SpiritLeapScreen extends GenericContainerScreen {
     private static final Pattern MENU_NAME = Pattern.compile(
             "^(?:(?:Click to )?leap to )?(?:\\[[^]]+]\\s*)*([A-Za-z0-9_]{1,16})$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
     private static final Pattern DUNGEON_ROLE = Pattern.compile(
             "\\[([BATHM])]\\s*(?:\\[[^]]+]\\s*)*([A-Za-z0-9_]{1,16})(?![A-Za-z0-9_])");
     private static final Map<String, String> ROLES = Map.of(
@@ -39,7 +41,7 @@ public final class SpiritLeapScreen extends GenericContainerScreen {
 
     public static Screen replace(MinecraftClient client, Screen screen) {
         if (screen == null || screen.getClass() != GenericContainerScreen.class || client.player == null || !enabled()
-                || !Formatting.strip(screen.getTitle().getString()).strip().equals("Spirit Leap")) return screen;
+                || !isLeapMenu(screen)) return screen;
 
         var chest = (GenericContainerScreen) screen;
         return new SpiritLeapScreen(chest.getScreenHandler(), client.player.getInventory(), screen.getTitle());
@@ -81,9 +83,6 @@ public final class SpiritLeapScreen extends GenericContainerScreen {
             if (!card.name().equals(playerName(slot.getStack()))) return true;
 
             onMouseClick(slot, slot.id, 0, SlotActionType.PICKUP);
-            if (ClientConfig.configuration().dungeons.general.dungeonsLeapAnnounce) {
-                client.player.networkHandler.sendChatCommand("pc Leaped to " + card.name() + "!");
-            }
             if (client.currentScreen == this) close();
             break;
         }
@@ -144,10 +143,24 @@ public final class SpiritLeapScreen extends GenericContainerScreen {
         return entries;
     }
 
+    static boolean isLeapMenu(Screen screen) {
+        return Formatting.strip(screen.getTitle().getString()).strip().equals("Spirit Leap");
+    }
+
     static String playerName(ItemStack stack) {
         if (!stack.isOf(Items.PLAYER_HEAD)) return null;
         var match = MENU_NAME.matcher(Formatting.strip(stack.getName().getString()).strip());
-        return match.matches() && !match.group(1).equalsIgnoreCase("Unknown") ? match.group(1) : null;
+        boolean displayNameValid = match.matches() && !match.group(1).equalsIgnoreCase("Unknown");
+        var profile = stack.get(DataComponentTypes.PROFILE);
+        String owner = profile == null ? "" : profile.name().orElse("");
+        if (USERNAME.matcher(owner).matches() && !owner.equalsIgnoreCase("Unknown")) {
+            var lore = stack.get(DataComponentTypes.LORE);
+            if (displayNameValid || (lore != null && lore.lines().stream()
+                    .anyMatch(line -> Formatting.strip(line.getString()).strip().equalsIgnoreCase("Click to teleport!")))) {
+                return owner;
+            }
+        }
+        return displayNameValid ? match.group(1) : null;
     }
 
     private static boolean enabled() {

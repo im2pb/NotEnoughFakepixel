@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.nef.notenoughfakepixel.alerts.Alerts;
 import com.nef.notenoughfakepixel.config.position.Position;
+import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.RelicWaypoints;
 import com.nef.notenoughfakepixel.features.skyblock.qol.DarkAhTimer;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
@@ -125,9 +126,13 @@ public class QualityOfLife {
     public boolean qolHideDyingMobs = true;
 
     @Expose
-    @ConfigOption(name = "Show Relic waypoints", desc = "Arachne relic waypoints")
+    @ConfigOption(name = "Show Relic Waypoints", desc = "Mark uncollected relics in Spider’s Den")
     @ConfigEditorBoolean
     public boolean qolRelicWaypoints = false;
+
+    @ConfigOption(name = "Reset Relic Progress", desc = "Clear locally recorded relics for the active SkyBlock profile")
+    @ConfigEditorButton(buttonText = "Reset")
+    public transient Runnable resetRelicProgress = RelicWaypoints::confirmReset;
 
     @Expose
     @ConfigOption(name = "Reforge helper", desc = "Reforge helper")

@@ -7,6 +7,7 @@ import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaMobs;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.SpiritLeapAnnouncements;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TeleportMazeSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
@@ -88,6 +89,7 @@ abstract class ClientPlayNetworkHandlerMixin {
     private void nef$animateAspectTeleport(PlayerEntity player, double x, double y, double z, Operation<Void> original) {
         var before = player.getPos();
         original.call(player, x, y, z);
+        SpiritLeapAnnouncements.INSTANCE.observeTeleport(MinecraftClient.getInstance(), player, before);
         TeleportMazeSolver.INSTANCE.observeTeleport(player, before);
         TeleportCamera.INSTANCE.positionChanged(player, before);
     }

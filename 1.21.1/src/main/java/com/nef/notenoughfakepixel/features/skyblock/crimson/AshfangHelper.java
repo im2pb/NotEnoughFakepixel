@@ -45,11 +45,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import static com.nef.notenoughfakepixel.features.skyblock.crimson.CrimsonBossNotifier.onCrimson;
+
 public final class AshfangHelper implements ClientModInitializer {
     private static final double SOUL_DAMAGE = 2_000_000;
     private static final double BASE_HEALTH = 50_000_000;
-    private static final long RESPAWN_ESTIMATE_MS = 125_000;
-    private static final int[] RESPAWN_NOTICES = {120, 60, 30, 10, 5};
     private static final String TEXTURE_HOST = "textures.minecraft.net/texture/";
     private static final String ORB_TEXTURE = TEXTURE_HOST + "1a69ccf7ad904c9a852ea2ff3f5b4e23adebf72ed12d5f24b78ce2d44b4a2";
     private static final String SOUL_TEXTURE = TEXTURE_HOST + "8287b397daf9516a0bd76f5f1b7bf979515df3d5d833e0635fa68b37ee082212";
@@ -59,8 +59,12 @@ public final class AshfangHelper implements ClientModInitializer {
             + "(" + AMOUNT + ")(?:\\s*/\\s*(" + AMOUNT + "))?\\s*[❤♥]\\uFE0F?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern SOUL_HIT = Pattern.compile("^(?:CRITICAL HIT\\s+)?The Blazing Soul dealt "
             + AMOUNT + " damage to Ashfang[!.]$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern FIGHT_SPAM = Pattern.compile("^(?:Ashfang (?:Underling|Follower|Acolyte) can only be damaged by .+"
-            + "|Ashfang(?: (?:Underling|Follower|Acolyte))?['’]s .+ hit you for .+"
+    private static final Pattern FIGHT_SPAM = Pattern.compile("^(?:Ashfang (?:"
+            + "Acolyte can only be damaged by Melee Attacks\\."
+            + "|Underling can only be damaged by Non-Melee Attacks\\."
+            + "|Follower can only be damaged by Gravity\\.)"
+            + "|(?:Ashfang['’]s Scorched Barrier|Ashfang Follower['’]s Cryogenic Blast) hit you for "
+            + AMOUNT + " damage!"
             + "|Your attack was nullified by the Scorched Barrier!)$", Pattern.CASE_INSENSITIVE);
 
     @RegisterInstance
@@ -71,14 +75,12 @@ public final class AshfangHelper implements ClientModInitializer {
     private final ConfigColor orbColor = new ConfigColor();
     private final Map<String, Head> textures = new HashMap<>();
     private ClientWorld world;
+    private String serverId = "";
     private Boss boss;
     private List<ArmorStandEntity> orbs = List.of();
     private Map<Entity, Integer> highlights = Map.of();
     private int souls;
     private long lastHitSound = -1;
-    private long defeatedAt = -1;
-    private int nextNotice;
-    private boolean estimateAnnounced;
     private UUID defeatedBoss;
 
     private AshfangHelper() {}
@@ -90,24 +92,30 @@ public final class AshfangHelper implements ClientModInitializer {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, nextWorld) -> clear());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> waypoints.close());
         ClientReceiveMessageEvents.ALLOW_GAME.register(this::allowMessage);
-        ClientReceiveMessageEvents.GAME.register(this::onMessage);
         WorldRenderEvents.LAST.register(this::render);
     }
 
     private void tick(MinecraftClient client) {
+        if (!syncContext(client)) return;
+        if (inArena(client)) scan(client, ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangHitboxes);
+        else {
+            clearEncounter();
+            lastHitSound = -1;
+        }
+    }
+
+    private boolean syncContext(MinecraftClient client) {
         if (client.player == null || client.world == null || !onCrimson()) {
             clear();
-            return;
+            return false;
         }
-        if (world != client.world) {
+        String currentServer = SkyblockData.currentServerId();
+        if (world != client.world || !serverId.equals(currentServer)) {
             clear();
             world = client.world;
+            serverId = currentServer;
         }
-
-        var config = ClientConfig.configuration();
-        if (inArena(client)) scan(client, config.crimson.ashfangSettings.crimsonAshfangHitboxes);
-        else clearEncounter();
-        updateRespawn(client, config.crimson.bossNotifiers.crimsonAshfangNotifier, Util.getMeasuringTimeMs());
+        return true;
     }
 
     private void scan(MinecraftClient client, boolean highlight) {
@@ -208,11 +216,16 @@ public final class AshfangHelper implements ClientModInitializer {
 
     private boolean allowMessage(Text message, boolean overlay) {
         var client = MinecraftClient.getInstance();
-        if (overlay || !inArena(client)) return true;
+        if (overlay || !inArena(client) || !syncContext(client)) return true;
         var lines = message.getString().lines().map(AshfangHelper::plain).filter(line -> !line.isEmpty()).toList();
         if (lines.stream().anyMatch(line -> SOUL_HIT.matcher(line).matches())) playHit(client);
-        return !ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangMuteChat || lines.isEmpty()
-                || !lines.stream().allMatch(line -> FIGHT_SPAM.matcher(line).matches() || SOUL_HIT.matcher(line).matches());
+        return !ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangMuteChat || !isFightSpam(lines);
+    }
+
+    static boolean isFightSpam(List<String> lines) {
+        // Preserve a mixed message along with its original formatting and chat actions.
+        return !lines.isEmpty() && lines.stream().allMatch(line -> FIGHT_SPAM.matcher(line).matches()
+                || SOUL_HIT.matcher(line).matches());
     }
 
     public static boolean muteSound(MinecraftClient client, PlaySoundS2CPacket packet) {
@@ -230,49 +243,15 @@ public final class AshfangHelper implements ClientModInitializer {
         client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_HURT, 0.7f, 0.7f));
     }
 
-    private void onMessage(Text message, boolean overlay) {
-        if (overlay || !onCrimson() || message.getString().lines()
-                .map(AshfangHelper::plain).noneMatch("ASHFANG DOWN!"::equalsIgnoreCase)) return;
-        long now = Util.getMeasuringTimeMs();
-        if (defeatedAt >= 0 && now - defeatedAt < 5_000) return;
-        defeatedAt = now;
-        nextNotice = 0;
-        estimateAnnounced = false;
-        defeatedBoss = boss == null ? null : boss.label().getUuid();
+    void markDefeated(MinecraftClient client) {
+        if (!syncContext(client)) return;
+        if (boss != null) defeatedBoss = boss.label().getUuid();
         clearEncounter();
     }
 
-    private void updateRespawn(MinecraftClient client, boolean notify, long now) {
-        if (defeatedAt < 0) return;
-        if (boss != null && now - defeatedAt >= 2_000) {
-            if (notify) title(client, "Ashfang Ready");
-            defeatedAt = -1;
-            defeatedBoss = null;
-            return;
-        }
-        long remaining = RESPAWN_ESTIMATE_MS - (now - defeatedAt);
-        if (remaining <= 0) {
-            if (notify && !estimateAnnounced) title(client, "Ashfang Respawn Due");
-            estimateAnnounced = true;
-            return;
-        }
-
-        int notice = 0;
-        while (nextNotice < RESPAWN_NOTICES.length && remaining <= RESPAWN_NOTICES[nextNotice] * 1_000L) {
-            notice = RESPAWN_NOTICES[nextNotice++];
-        }
-        if (notify && notice > 0) {
-            client.inGameHud.getChatHud().addMessage(
-                    Text.literal("[NEF] Ashfang may respawn in " + notice + "s.").formatted(Formatting.YELLOW));
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1f));
-        }
-    }
-
-    private static void title(MinecraftClient client, String title) {
-        client.inGameHud.setTitleTicks(2, 25, 2);
-        client.inGameHud.setSubtitle(Text.empty());
-        client.inGameHud.setTitle(Text.literal(title).formatted(Formatting.GOLD));
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_SPAWN, 1f));
+    boolean hasLiveBoss(MinecraftClient client) {
+        return boss != null && boss.label().isAlive() && world == client.world
+                && serverId.equals(SkyblockData.currentServerId()) && inArena(client);
     }
 
     private Integer glowColor(Entity entity) {
@@ -301,8 +280,7 @@ public final class AshfangHelper implements ClientModInitializer {
     }
 
     public boolean showsBossWaypoint() {
-        var client = MinecraftClient.getInstance();
-        return boss != null && boss.label().isAlive() && client.world == world && inArena(client)
+        return hasLiveBoss(MinecraftClient.getInstance())
                 && ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangWaypoint;
     }
 
@@ -314,7 +292,7 @@ public final class AshfangHelper implements ClientModInitializer {
     private void clear() {
         clearEncounter();
         world = null;
-        defeatedAt = -1;
+        serverId = "";
         defeatedBoss = null;
         lastHitSound = -1;
     }
@@ -335,10 +313,6 @@ public final class AshfangHelper implements ClientModInitializer {
     private static boolean inBounds(BlockPos pos) {
         return pos.getX() >= -510 && pos.getX() <= -450 && pos.getY() >= 100 && pos.getY() <= 200
                 && pos.getZ() >= -1040 && pos.getZ() <= -990;
-    }
-
-    private static boolean onCrimson() {
-        return SkyblockData.isSkyblock() && SkyblockData.currentLocation().isCrimson();
     }
 
     private static String plain(String text) {

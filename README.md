@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (84.6%)](https://progress-bar.xyz/84/?scale=100&width=350&progress_color=338b33) `181/214 features`
+![1.21 port progress (88.3%)](https://progress-bar.xyz/88/?scale=100&width=350&progress_color=338b33) `189/214 features`
 
 <!-- port-progress:end -->
 
@@ -71,7 +71,7 @@ See the [LICENSE](LICENSE) file for details.
 | General | Full block lever | X | X |
 | General | Block placing items | X |  |
 | General | Show unclaimed Jacob rewards | X | X |
-| General | Spider's den relic waypoints | X |  |
+| General | Spider's den relic waypoints | X | X |
 | General | Etherwarp overlay | X | X |
 | General | Etherwarp sounds | X |  |
 | General | Hide flaming fists | X |  |
@@ -172,11 +172,11 @@ See the [LICENSE](LICENSE) file for details.
 | General | Dungeon salvage protection | X | X |
 | General | Correct Livid finder | X | X |
 | General | Highlight opened Croesus chests | X | X |
-| General | Spirit Leap announcements | X |  |
-| General | S notifier | X |  |
-| General | Simple score overlay | X |  |
+| General | Spirit Leap announcements | X | X |
+| General | S notifier | X | X |
+| General | Simple score overlay | X | X |
 | General | Paul-aware score calculation | X | X |
-| General | Item secret and Wither Essence highlights | X |  |
+| General | Item secret and Wither Essence highlights | X | X |
 | Starred mobs | Starred mob display | X | X |
 | Starred mobs | Fel position display | X | X |
 | Starred mobs | Bat position display | X | X |
@@ -247,13 +247,13 @@ See the [LICENSE](LICENSE) file for details.
 
 | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- |
-| Bosses notifier | X |  |
+| Bosses notifier | X | X |
 | Ashfang helper & overlay | X | X |
 | Crimson Isle Waypoints | X | X |
 | Ashfang and Gravity Orb waypoints | X | X |
 | Ashfang minion hitboxes | X | X |
-| Ashfang chat and sound filters | X |  |
-| Ashfang hit sound | X |  |
+| Ashfang chat and sound filters | X | X |
+| Ashfang hit sound | X | X |
 
 ### Diana
 

@@ -36,6 +36,8 @@ public final class SkyblockDataTracker implements ClientModInitializer {
     private ClientWorld world;
     private int ticksUntilTab;
     private boolean tabIndicatesSkyblock;
+    private boolean profileAnnounced;
+    private String lastTabProfile;
     private SkyblockSidebar lastSidebar;
     private NbtComponent lastHeldItemData;
     private SlayerPhase slayerPhase = SlayerPhase.NONE;
@@ -79,7 +81,10 @@ public final class SkyblockDataTracker implements ClientModInitializer {
         String itemId = heldItemData == lastHeldItemData ? SkyblockData.lastHandItemId() : SkyblockItemData.id(heldItemData);
         lastHeldItemData = heldItemData;
         SkyblockData.updateContext(mode, itemId);
-        if (tabList != null) SkyblockData.applyTabList(tabList);
+        if (tabList != null) {
+            SkyblockData.applyTabList(tabList);
+            observeTabProfile(tabList.profile());
+        }
         if (SkyblockData.currentLocation().isHub() && client.currentScreen instanceof GenericContainerScreen menu
                 && client.player.currentScreenHandler == menu.getScreenHandler()) {
             SkyblockData.observeMayor(mayorFromMenu(menu));
@@ -102,18 +107,32 @@ public final class SkyblockDataTracker implements ClientModInitializer {
 
         for (String rawLine : message.getString().lines().toList()) {
             String line = SkyblockText.normalize(rawLine);
-            int profileStart = line.indexOf(PROFILE_PREFIX);
-            if (profileStart >= 0) {
-                String profile = line.substring(profileStart + PROFILE_PREFIX.length()).strip();
-                if (!profile.isEmpty() && SkyblockData.changeProfile(profile)) {
-                    lastSidebar = null;
-                    resetQuest();
+            if (line.startsWith(PROFILE_PREFIX)) {
+                String profile = line.substring(PROFILE_PREFIX.length()).strip();
+                if (!profile.isEmpty()) {
+                    profileAnnounced = true;
+                    observeProfile(profile);
                 }
             } else if (SkyblockData.isSkyblock()) {
                 SkyblockData.observeMayor(mayorFromAnnouncement(line));
                 handleSlayerMessage(line);
             }
         }
+    }
+
+    private void observeProfile(String profile) {
+        if (SkyblockData.changeProfile(profile)) {
+            lastSidebar = null;
+            resetQuest();
+        }
+    }
+
+    private void observeTabProfile(String profile) {
+        if (profile == null || profile.equals(lastTabProfile)) return;
+        boolean changed = lastTabProfile != null;
+        lastTabProfile = profile;
+        // The welcome message may reach the client before the first current tab row.
+        if (!profileAnnounced || changed) observeProfile(profile);
     }
 
     private static Mayor mayorFromAnnouncement(String line) {
@@ -215,6 +234,8 @@ public final class SkyblockDataTracker implements ClientModInitializer {
         SkyblockData.clearWorldData();
         ticksUntilTab = 0;
         tabIndicatesSkyblock = false;
+        profileAnnounced = false;
+        lastTabProfile = null;
         lastSidebar = null;
         lastHeldItemData = null;
         resetQuest();

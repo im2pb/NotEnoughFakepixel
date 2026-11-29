@@ -18,12 +18,12 @@ public class Crimson {
     public static class BossNotifiers {
 
             @Expose
-            @ConfigOption(name = "Bladesoul Notifier", desc = "Notify when Bladesoul boss spawns")
+            @ConfigOption(name = "Bladesoul Notifier", desc = "Show estimated respawn reminders for Bladesoul")
             @ConfigEditorBoolean
             public boolean crimsonBladesoulNotifier = true;
 
             @Expose
-            @ConfigOption(name = "Mage Outlaw Notifier", desc = "Notify when Mage Outlaw boss spawns")
+            @ConfigOption(name = "Mage Outlaw Notifier", desc = "Show estimated respawn reminders for Mage Outlaw")
             @ConfigEditorBoolean
             public boolean crimsonMageOutlawNotifier = true;
 
@@ -33,7 +33,7 @@ public class Crimson {
             public boolean crimsonAshfangNotifier = true;
 
             @Expose
-            @ConfigOption(name = "Barbarian Duke X Notifier", desc = "Notify when Barbarian Duke X boss spawns")
+            @ConfigOption(name = "Barbarian Duke X Notifier", desc = "Show estimated respawn reminders for Barbarian Duke X")
             @ConfigEditorBoolean
             public boolean crimsonBarbarianDukeXNotifier = true;
     }
@@ -56,12 +56,12 @@ public class Crimson {
             public boolean crimsonAshfangHitboxes = true;
 
             @Expose
-            @ConfigOption(name = "Ashfang Mute Chat", desc = "Mute chat messages from Ashfang minions")
+            @ConfigOption(name = "Ashfang Mute Chat", desc = "Hide Ashfang combat spam and Blazing Soul hit messages")
             @ConfigEditorBoolean
             public boolean crimsonAshfangMuteChat = true;
 
             @Expose
-            @ConfigOption(name = "Ashfang Mute Sound", desc = "Mute sounds from Ashfang minions")
+            @ConfigOption(name = "Ashfang Mute Sound", desc = "Mute the Ashfang minion immunity sound")
             @ConfigEditorBoolean
             public boolean crimsonAshfangMuteSound = true;
 
