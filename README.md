@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (75.7%)](https://progress-bar.xyz/75/?scale=100&width=350&progress_color=338b33) `162/214 features`
+![1.21 port progress (76.6%)](https://progress-bar.xyz/76/?scale=100&width=350&progress_color=338b33) `164/214 features`
 
 <!-- port-progress:end -->
 
@@ -65,7 +65,7 @@ See the [LICENSE](LICENSE) file for details.
 
 | Subcategory | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- | --- |
-| General | Alerts | X |  |
+| General | Alerts | X | X |
 | General | Aliases | X |  |
 | General | Disable block breaking particles | X | X |
 | General | Full block lever | X | X |
@@ -209,7 +209,7 @@ See the [LICENSE](LICENSE) file for details.
 | Mining Overlay | Puzzler NPC Solver | X | X |
 | Mining Overlay | Gemstone Powder Overlay | X | X |
 | Crystal Hollows | Crystal Hollows Map | X | X |
-| Crystal Hollows | Crystal Hollows Waypoints | X |  |
+| Crystal Hollows | Crystal Hollows Waypoints | X | X |
 | Crystal Hollows | FullBlock glass panes | X | X |
 | Crystal Hollows | Treasure Found notifier | X |  |
 | Crystal Hollows | Precursor City Overlay | X |  |

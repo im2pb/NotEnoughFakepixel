@@ -53,6 +53,11 @@ public final class WaypointRenderer implements AutoCloseable {
 
     public void render(WorldRenderContext context, List<Waypoint> waypoints, boolean beacons, int islandColor,
                        double labelHeight, boolean showDistance, boolean beamsAlwaysThroughWalls) {
+        render(context, waypoints, beacons, islandColor, labelHeight, showDistance, beamsAlwaysThroughWalls, true);
+    }
+
+    public void render(WorldRenderContext context, List<Waypoint> waypoints, boolean beacons, int islandColor,
+                       double labelHeight, boolean showDistance, boolean beamsAlwaysThroughWalls, boolean names) {
         if (waypoints.isEmpty() || context.matrixStack() == null) return;
 
         prepareBuffers();
@@ -68,10 +73,12 @@ public final class WaypointRenderer implements AutoCloseable {
             if (beacons) renderBeams(context, matrices, cameraPos, waypoints, islandColor,
                     beamsAlwaysThroughWalls ? BeamVisibility.THROUGH_WALLS : BeamVisibility.FAR);
 
-            TextRenderer font = MinecraftClient.getInstance().textRenderer;
-            // See-through layers sort quads by distance. Flush shadows before submitting the lettering.
-            renderLabels(matrices, camera, cameraPos, font, waypoints, labelHeight, showDistance, true);
-            renderLabels(matrices, camera, cameraPos, font, waypoints, labelHeight, showDistance, false);
+            if (names) {
+                TextRenderer font = MinecraftClient.getInstance().textRenderer;
+                // See-through layers sort quads by distance. Flush shadows before submitting the lettering.
+                renderLabels(matrices, camera, cameraPos, font, waypoints, labelHeight, showDistance, true);
+                renderLabels(matrices, camera, cameraPos, font, waypoints, labelHeight, showDistance, false);
+            }
         } finally {
             if (depthTestWasEnabled) RenderSystem.enableDepthTest();
             else RenderSystem.disableDepthTest();
@@ -161,7 +168,8 @@ public final class WaypointRenderer implements AutoCloseable {
             matrices.translate(x * clamped, labelY * clamped, z * clamped);
             matrices.multiply(camera.getRotation());
             matrices.scale(0.05F, -0.05F, 0.05F);
-            drawText(matrices, font, waypoint.name(), 0, WHITE, shadow);
+            int nameColor = waypoint.labelColorOverride() == null ? WHITE : waypoint.labelColorOverride() | 0xFF000000;
+            drawText(matrices, font, waypoint.name(), 0, nameColor, shadow);
             if (showDistance) {
                 String distance = Math.round(Math.sqrt(x * x + y * y + z * z)) + "m";
                 drawText(matrices, font, distance, font.fontHeight + 1, YELLOW, shadow);

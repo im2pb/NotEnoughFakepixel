@@ -50,10 +50,14 @@ public abstract class IslandWaypoints implements ClientModInitializer {
                 labelHeight(), showDistance());
     }
 
-    /** The coordinates give the exact center of the beam base. A null RGB override uses the island setting. */
-    public record Waypoint(String name, double x, double y, double z, Integer beamColorOverride) {
+    /** The coordinates give the exact center of the beam base. Null overrides use the island's beam color and a white name. */
+    public record Waypoint(String name, double x, double y, double z, Integer beamColorOverride, Integer labelColorOverride) {
         public Waypoint(String name, double x, double y, double z) {
             this(name, x, y, z, null);
+        }
+
+        public Waypoint(String name, double x, double y, double z, Integer beamColorOverride) {
+            this(name, x, y, z, beamColorOverride, null);
         }
 
         public static Waypoint atBlock(String name, int x, int y, int z) {

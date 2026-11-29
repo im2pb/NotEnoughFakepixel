@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.nef.notenoughfakepixel.config.ClientConfig;
+import com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints.CrystalHollowsWaypoints;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CopyChatMessage;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.text.Text;
@@ -12,8 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ChatHudMixin {
     @ModifyExpressionValue(method = "addVisibleMessage", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/hud/ChatHudLine;content()Lnet/minecraft/text/Text;"))
-    private Text nef$addCopyButton(Text message) {
+    private Text nef$addChatButtons(Text message) {
         var settings = ClientConfig.configuration().misc;
-        return settings.qolCopyChatMsg ? CopyChatMessage.withCopyButton(message, settings.copyChatString) : message;
+        Text displayed = settings.qolCopyChatMsg ? CopyChatMessage.withCopyButton(message, settings.copyChatString) : message;
+        return CrystalHollowsWaypoints.decorateChat(message, displayed);
     }
 }

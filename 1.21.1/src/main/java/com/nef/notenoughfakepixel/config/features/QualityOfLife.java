@@ -2,12 +2,17 @@ package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
+import com.nef.notenoughfakepixel.alerts.Alerts;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.features.skyblock.qol.DarkAhTimer;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
 
 public class QualityOfLife {
+
+    @ConfigOption(name = "NEF Alerts", desc = "Create custom alerts for matching chat messages.")
+    @ConfigEditorButton(buttonText = "Edit")
+    public transient Runnable nefAlerts = Alerts::open;
 
     @Expose
     //@ConfigOption(name = "NEF Capes", desc = "Choose from a variety of capes provided by nef")
