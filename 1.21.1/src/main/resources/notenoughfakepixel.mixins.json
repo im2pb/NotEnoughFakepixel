@@ -21,6 +21,7 @@
         "HeldItemRendererMixin",
         "InGameHudMixin",
         "ItemEntityRendererMixin",
+        "ItemStackMixin",
         "KeyboardMixin",
         "LightningEntityMixin",
         "LightmapTextureManagerMixin",

@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (90.7%)](https://progress-bar.xyz/90/?scale=100&width=350&progress_color=338b33) `194/214 features`
+![1.21 port progress (94.9%)](https://progress-bar.xyz/94/?scale=100&width=350&progress_color=338b33) `203/214 features`
 
 <!-- port-progress:end -->
 
@@ -69,14 +69,14 @@ See the [LICENSE](LICENSE) file for details.
 | General | Aliases | X | X |
 | General | Disable block breaking particles | X | X |
 | General | Full block lever | X | X |
-| General | Block placing items | X |  |
+| General | Block placing items | X | X |
 | General | Show unclaimed Jacob rewards | X | X |
 | General | Spider's den relic waypoints | X | X |
 | General | Etherwarp overlay | X | X |
-| General | Etherwarp sounds | X |  |
-| General | Hide flaming fists | X |  |
+| General | Etherwarp sounds | X | X |
+| General | Hide flaming fists | X | X |
 | General | Hide player armor | X | X |
-| General | Hide dead mobs | X |  |
+| General | Hide dead mobs | X | X |
 | General | Hide falling blocks | X | X |
 | General | Item animations | X | X |
 | General | Small People | X | X |
@@ -84,10 +84,10 @@ See the [LICENSE](LICENSE) file for details.
 | General | Disable Hyperion Explosions | X | X |
 | General | Disable Thunderlord enchantment bolts | X | X |
 | General | No Hurt camera animation | X | X |
-| General | Golden enchants | X |  |
+| General | Golden enchants | X | X |
 | General | Fullbright | X | X |
 | General | Disable Potion Effects in inventory | X | X |
-| General | Middle click on Menus | X |  |
+| General | Middle click on Menus | X | X |
 | General | Disable sounds from Jerry-chine gun and AOTE | X | X |
 | General | Midas Staff minimal animation and sounds | X | X |
 | General | Wardrobe key shortcut | X | X |
@@ -101,15 +101,15 @@ See the [LICENSE](LICENSE) file for details.
 | General | Smooth AOTE teleport | X | X |
 | General | Pingless cactus | X |  |
 | General | Disable rain | X | X |
-| General | Item rarity backgrounds | X |  |
+| General | Item rarity backgrounds | X | X |
 | General | Etherwarp zoom | X | X |
 | General | Etherwarp text helper | X | X |
 | General | Wardrobe slot shortcuts | X | X |
 | General | Island, Hub, and Dungeon Hub warp shortcuts | X | X |
 | General | Drinking animation fixes | X | X |
 | General | Salvage protection by item rarity | X | X |
-| General | Admin item tooltip tags | X |  |
-| General | Stacking enchantment counters | X |  |
+| General | Admin item tooltip tags | X | X |
+| General | Stacking enchantment counters | X | X |
 | General | Dark Auction timer | X | X |
 | General | Dark Auction reminder | X | X |
 | Chat | Disable Friend > joined messages | X | X |

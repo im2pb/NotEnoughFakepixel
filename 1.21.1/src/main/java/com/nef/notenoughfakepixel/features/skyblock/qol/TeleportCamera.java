@@ -14,9 +14,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -40,6 +42,7 @@ public final class TeleportCamera implements ClientModInitializer {
 
     private final ArrayDeque<Long> pendingUses = new ArrayDeque<>();
     private final EtherwarpOverlay etherwarpOverlay = new EtherwarpOverlay();
+    private final EtherwarpSounds etherwarpSounds = new EtherwarpSounds();
     private ClientPlayerEntity trackedPlayer;
     private int lastUseAge;
     private CameraMotion motion;
@@ -59,10 +62,19 @@ public final class TeleportCamera implements ClientModInitializer {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
             clearMotion();
             clearEtherwarp();
+            etherwarpSounds.clear();
         });
     }
 
     public void recordUse(PlayerEntity player, Hand hand) {
+        var client = MinecraftClient.getInstance();
+        if (etherwarpSounds.canCast(client, player)) {
+            WarpItem item = readWarpItem(player.getStackInHand(hand));
+            if (item.canWarp(player) && player.raycast(item.range(), 1, false) instanceof BlockHitResult hit
+                    && hit.getType() == HitResult.Type.BLOCK) {
+                etherwarpSounds.expect((ClientPlayerEntity) player, hit.getBlockPos());
+            }
+        }
         if (!ClientConfig.configuration().qol.enableSmoothAote || !firstPersonPlayer(player)
                 || !SkyblockItemData.isAspect(SkyblockItemData.id(player.getStackInHand(hand)))) return;
 
@@ -82,6 +94,7 @@ public final class TeleportCamera implements ClientModInitializer {
     }
 
     public void positionChanged(PlayerEntity player, Vec3d before) {
+        etherwarpSounds.positionChanged(player, before);
         if (trackedPlayer == null) return;
         if (trackedPlayer != player || !firstPersonPlayer(player) || !ClientConfig.configuration().qol.enableSmoothAote) {
             clearMotion();
@@ -101,6 +114,10 @@ public final class TeleportCamera implements ClientModInitializer {
 
         if (motion != null) displacement = displacement.add(motion.offset(now));
         motion = new CameraMotion(displacement, now);
+    }
+
+    public boolean replaceEtherwarpSound(MinecraftClient client, PlaySoundS2CPacket packet) {
+        return etherwarpSounds.replaceSound(client, packet);
     }
 
     public Vec3d cameraPosition(Entity focus, Vec3d position, boolean thirdPerson) {
@@ -145,7 +162,7 @@ public final class TeleportCamera implements ClientModInitializer {
 
         double targetZoom = 1;
         double targetSensitivity = 1;
-        if (warpItem.range() == 0 || (warpItem.requiresSneak() && !player.isSneaking())) {
+        if (!warpItem.canWarp(player)) {
             etherwarpOverlay.clear();
         } else {
             var hit = player.raycast(warpItem.range(), tickDelta, false);
@@ -251,5 +268,9 @@ public final class TeleportCamera implements ClientModInitializer {
 
     private record WarpItem(int range, boolean requiresSneak) {
         private static final WarpItem NONE = new WarpItem(0, false);
+
+        boolean canWarp(PlayerEntity player) {
+            return range > 0 && (!requiresSneak || player.isSneaking());
+        }
     }
 }

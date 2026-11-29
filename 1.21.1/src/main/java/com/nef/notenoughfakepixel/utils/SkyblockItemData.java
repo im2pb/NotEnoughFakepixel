@@ -4,6 +4,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 
 public final class SkyblockItemData {
     private SkyblockItemData() {
@@ -23,6 +24,13 @@ public final class SkyblockItemData {
 
     public static String modifier(ItemStack stack) {
         return attribute(stack.get(DataComponentTypes.CUSTOM_DATA), "modifier");
+    }
+
+    public static NbtCompound attributes(ItemStack stack) {
+        var customData = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if (customData == null) return null;
+        NbtCompound nbt = customData.copyNbt();
+        return nbt.contains("ExtraAttributes", NbtElement.COMPOUND_TYPE) ? nbt.getCompound("ExtraAttributes") : nbt;
     }
 
     private static String attribute(NbtComponent customData, String key) {

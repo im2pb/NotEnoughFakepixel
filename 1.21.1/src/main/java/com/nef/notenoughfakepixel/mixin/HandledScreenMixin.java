@@ -6,12 +6,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
+import com.nef.notenoughfakepixel.features.skyblock.inventory.MiddleClickMenus;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.network.ClientPlayerInteractionManager;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,6 +48,16 @@ abstract class HandledScreenMixin {
         if (TerminalSolver.INSTANCE.custom(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this)) {
             callback.setReturnValue(true);
         }
+    }
+
+    @WrapOperation(method = "onMouseClick(Lnet/minecraft/screen/slot/Slot;IILnet/minecraft/screen/slot/SlotActionType;)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/network/ClientPlayerInteractionManager;clickSlot(IIILnet/minecraft/screen/slot/SlotActionType;Lnet/minecraft/entity/player/PlayerEntity;)V"))
+    private void nef$translateMenuClick(ClientPlayerInteractionManager interaction, int syncId, int slot, int button,
+                                         SlotActionType action, PlayerEntity player, Operation<Void> original) {
+        int translated = MiddleClickMenus.mouseButton(MinecraftClient.getInstance(), (HandledScreen<?>) (Object) this,
+                syncId, slot, button, action);
+        original.call(interaction, syncId, slot, translated, action, player);
     }
 
     @WrapOperation(method = {"drawSlot", "drawMouseoverTooltip"}, at = @At(value = "INVOKE",

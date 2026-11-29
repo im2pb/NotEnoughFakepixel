@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
@@ -13,6 +14,7 @@ import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSo
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.GiftWaypoints;
 import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
+import com.nef.notenoughfakepixel.features.skyblock.qol.BlockPlacingItems;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.EnderNodesHighlighter;
 import com.nef.notenoughfakepixel.features.skyblock.qol.ReforgeHelper;
@@ -23,6 +25,8 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.ActionResult;
@@ -116,6 +120,13 @@ abstract class ClientPlayerInteractionManagerMixin {
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
     private void nef$checkDeviceButtonAttack(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> callback) {
         if (FirstDeviceSolver.INSTANCE.blocksClick(MinecraftClient.getInstance(), pos)) callback.setReturnValue(false);
+    }
+
+    @WrapOperation(method = "interactBlockInternal", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/item/ItemStack;useOnBlock(Lnet/minecraft/item/ItemUsageContext;)Lnet/minecraft/util/ActionResult;"))
+    private ActionResult nef$skipAbilityItemPlacement(ItemStack stack, ItemUsageContext context, Operation<ActionResult> original) {
+        // Keep the normal block interaction packet for server abilities and skip vanilla block prediction.
+        return BlockPlacingItems.preventsPlacement(stack) ? ActionResult.CONSUME : original.call(stack, context);
     }
 
     @Inject(method = "breakBlock", at = @At("RETURN"))

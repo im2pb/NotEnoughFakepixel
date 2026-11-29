@@ -46,7 +46,7 @@ public class QualityOfLife {
     public boolean qolDisablePotionEffectsHud = true;
 
     @Expose
-    @ConfigOption(name = "Middle Click on skyblock GUIs", desc = "Enable middle click on skyblock GUIs")
+    @ConfigOption(name = "Middle Click on Menus", desc = "Send middle clicks when left-clicking supported SkyBlock menus")
     @ConfigEditorBoolean
     public boolean qolMiddleClickChests = false;
 
@@ -278,8 +278,8 @@ public class QualityOfLife {
             public String qolEtherwarpFailedOverlayColor = "0:100:255:0:0";
 
             @Expose
-            @ConfigOption(name = "Etherwarp Sound", desc = "Sound played on etherwarp")
-            @ConfigEditorDropdown(values = {"Default", "mob.blaze.hit", "note.pling", "random.orb", "mob.enderdragon.hit", "mob.cat.meow"})
+            @ConfigOption(name = "Etherwarp Sound", desc = "Replace the sound when a local Etherwarp lands")
+            @ConfigEditorDropdown(values = {"Default", "Blaze Hurt", "Note Block Pling", "Experience Orb", "Dragon Hurt", "Cat Meow"})
             public int qolEtherwarpSound = 0;
     }
 

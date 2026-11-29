@@ -5,6 +5,7 @@ import com.nef.notenoughfakepixel.features.skyblock.dungeons.LividFinder;
 import com.nef.notenoughfakepixel.features.skyblock.qol.AbilityEffects;
 import com.nef.notenoughfakepixel.features.skyblock.qol.CombatVisuals;
 import com.nef.notenoughfakepixel.features.skyblock.qol.HidePlayersNearNpcs;
+import com.nef.notenoughfakepixel.features.skyblock.qol.MobVisibility;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
@@ -24,6 +25,7 @@ abstract class EntityRenderDispatcherMixin {
         if ((entity instanceof FallingBlockEntity falling && (ClientConfig.configuration().qol.visualTweaks.qolHideFallingBlocks
                     || AbilityEffects.hideFallingGold(falling)))
                 || (entity instanceof LightningEntity && CombatVisuals.hideLightning(entity.getWorld()))
+                || MobVisibility.hidden(entity)
                 || LividFinder.INSTANCE.hidesDecoyLabel(entity)
                 || HidePlayersNearNpcs.INSTANCE.hidden(entity)) {
             callback.cancel();
