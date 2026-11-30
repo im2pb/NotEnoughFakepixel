@@ -1,0 +1,41 @@
+{
+    "required": true,
+    "package": "com.nef.notenoughfakepixel.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "client": [
+        "AbstractInventoryScreenMixin",
+        "CameraMixin",
+        "ChatHudMixin",
+        "ClientPlayNetworkHandlerMixin",
+        "ClientPlayerEntityMixin",
+        "ClientPlayerInteractionManagerMixin",
+        "CropOutlineMixin",
+        "DrawContextMixin",
+        "DrawContextTextureAccessor",
+        "EntityRenderDispatcherMixin",
+        "FishingBobberAccessor",
+        "FullBlockOutlineMixin",
+        "GameRendererMixin",
+        "GenericContainerScreenMixin",
+        "HandledScreenAccessor",
+        "HandledScreenMixin",
+        "HeldItemRendererMixin",
+        "InGameHudMixin",
+        "ItemEntityRendererMixin",
+        "ItemStackMixin",
+        "KeyboardMixin",
+        "LightningEntityMixin",
+        "LightmapTextureManagerMixin",
+        "LivingEntityMixin",
+        "LivingEntityRendererMixin",
+        "MinecraftClientMixin",
+        "MouseMixin",
+        "ParticleManagerMixin",
+        "PlayerEntityRendererMixin",
+        "PlayerInventoryMixin",
+        "WorldRendererMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
