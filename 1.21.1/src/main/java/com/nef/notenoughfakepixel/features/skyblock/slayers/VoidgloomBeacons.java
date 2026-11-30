@@ -13,8 +13,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -47,7 +46,7 @@ public final class VoidgloomBeacons implements ClientModInitializer {
     public void onInitializeClient() {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> beacons.clear());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             lines.close();
             waypoints.close();
@@ -87,7 +86,7 @@ public final class VoidgloomBeacons implements ClientModInitializer {
                 || !client.world.getBlockState(entry.getKey()).isOf(Blocks.BEACON));
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (beacons.isEmpty() || !active() || context.matrixStack() == null) return;
         var config = ClientConfig.configuration();
         var settings = config.slayer.beaconSettings;
@@ -102,7 +101,7 @@ public final class VoidgloomBeacons implements ClientModInitializer {
 
         var player = MinecraftClient.getInstance().player;
         if (player == null) return;
-        Vec3d eye = player.getCameraPosVec(context.tickCounter().getTickDelta(false));
+        Vec3d eye = player.getCameraPosVec(context.tickDelta());
         for (BlockPos pos : beacons.keySet()) {
             Vec3d target = Vec3d.ofCenter(pos);
             Vec3d direction = target.subtract(eye);

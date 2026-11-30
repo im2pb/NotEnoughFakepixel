@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.diana;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.DianaF.BurrowSettings;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -17,9 +18,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.HudRender;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -92,8 +92,8 @@ public final class DianaBurrows implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
         ClientReceiveMessageEvents.ALLOW_GAME.register(this::allowMessage);
-        WorldRenderEvents.LAST.register(this::render);
-        HudRenderCallback.EVENT.register((context, delta) -> renderWarp(context));
+        WorldFrame.register(this::render);
+        HudRender.register((context, delta) -> renderWarp(context));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             boxes.close();
             labels.close();
@@ -256,13 +256,13 @@ public final class DianaBurrows implements ClientModInitializer {
         if (guess != null && now >= guessExpiresAt) guess = null;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         var config = ClientConfig.configuration();
         var client = MinecraftClient.getInstance();
         if (!DianaContext.active() || !config.waypoints.generalWaypointToggle || world != context.world()
                 || client.player == null || context.matrixStack() == null) return;
         var settings = config.diana.burrowSettings;
-        var eye = client.player.getCameraPosVec(context.tickCounter().getTickDelta(false));
+        var eye = client.player.getCameraPosVec(context.tickDelta());
         Vec3d tracerStart = DianaContext.tracerStart(context.camera());
         var highlights = new ArrayList<WorldBoxRenderer.Marker>();
         var beams = new ArrayList<Waypoint>();
@@ -327,7 +327,7 @@ public final class DianaBurrows implements ClientModInitializer {
     }
 
     private static void drawWarp(DrawContext context, String text, OverlayLayout layout, OverlayLayout.Bounds bounds) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

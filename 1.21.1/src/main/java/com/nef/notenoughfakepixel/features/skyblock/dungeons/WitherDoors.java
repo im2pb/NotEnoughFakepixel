@@ -9,8 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -40,7 +39,7 @@ public final class WitherDoors implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -108,7 +107,7 @@ public final class WitherDoors implements ClientModInitializer {
         }
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (doors.isEmpty() || !DungeonContext.active()) return;
         var settings = ClientConfig.configuration().dungeons;
         if (!settings.dungeonsWitherDoors) return;

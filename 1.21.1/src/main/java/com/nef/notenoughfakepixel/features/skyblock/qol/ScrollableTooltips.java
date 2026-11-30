@@ -1,11 +1,11 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -52,7 +52,7 @@ public final class ScrollableTooltips implements ClientModInitializer {
             });
             ScreenMouseEvents.allowMouseScroll(container).register((ignored, x, y, horizontal, vertical) ->
                     vertical == 0 || !scroll(((HandledScreenAccessor) container).nef$slotAt(x, y), vertical > 0 ? -10 : 10));
-            ScreenKeyboardEvents.allowKeyPress(container).register((ignored, key, scanCode, modifiers) -> switch (key) {
+            ScreenInput.allowKeyPress(container, (ignored, key, scanCode, modifiers) -> switch (key) {
                 case GLFW.GLFW_KEY_UP -> !scroll(container.focusedSlot, -5);
                 case GLFW.GLFW_KEY_DOWN -> !scroll(container.focusedSlot, 5);
                 default -> true;

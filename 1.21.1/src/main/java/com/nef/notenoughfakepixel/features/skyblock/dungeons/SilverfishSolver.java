@@ -7,7 +7,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.client.MinecraftClient;
@@ -44,7 +44,7 @@ public final class SilverfishSolver implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::update);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
-        WorldRenderEvents.LAST.register(context -> {
+        WorldFrame.register(context -> {
             if (enabled()) renderer.drawPath(context, path, PATH_COLOR, false);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());

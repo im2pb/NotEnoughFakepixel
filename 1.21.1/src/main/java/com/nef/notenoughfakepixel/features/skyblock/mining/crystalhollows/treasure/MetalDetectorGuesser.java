@@ -14,8 +14,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.client.MinecraftClient;
@@ -65,7 +64,7 @@ public final class MetalDetectorGuesser implements ClientModInitializer {
                 revealed.values().removeIf(at -> now - at > READING_TTL_MS);
             }
         });
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             waypoints.close();
             tracer.close();
@@ -161,7 +160,7 @@ public final class MetalDetectorGuesser implements ClientModInitializer {
         return true;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         var client = MinecraftClient.getInstance();
         if (markers.isEmpty() || !active(client) || context.world() != client.world
                 || !ClientConfig.configuration().waypoints.generalWaypointToggle) return;
@@ -169,7 +168,7 @@ public final class MetalDetectorGuesser implements ClientModInitializer {
         int argb = color.resolve(ClientConfig.configuration().mining.metalDetector.crystalDivanWaypointColor);
         waypoints.render(context, markers, true, argb, 3, true, true);
         if (confirmed != null) {
-            var eye = client.player.getCameraPosVec(context.tickCounter().getTickDelta(false));
+            var eye = client.player.getCameraPosVec(context.tickDelta());
             var target = Vec3d.ofCenter(confirmed);
             var start = eye.add(target.subtract(eye).normalize().multiply(0.1));
             tracer.drawPath(context, List.of(start, target), 0xFF000000 | argb, true);

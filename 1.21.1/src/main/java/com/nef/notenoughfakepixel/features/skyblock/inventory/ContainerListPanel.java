@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.inventory;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -125,7 +126,7 @@ public final class ContainerListPanel {
 
     public static void background(DrawContext context, Bounds area) {
         context.fill(area.x(), area.y(), area.right(), area.bottom(), BACKGROUND);
-        context.drawBorder(area.x(), area.y(), area.width(), area.height(), BORDER);
+        GuiMatrix.border(context, area.x(), area.y(), area.width(), area.height(), BORDER);
     }
 
     public record Bounds(int x, int y, int width, int height) {

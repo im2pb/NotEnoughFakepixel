@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -36,7 +36,7 @@ public final class PuzzlerSolver implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!markers.isEmpty() && !enabled()) markers = List.of();
         });
-        WorldRenderEvents.LAST.register(context -> {
+        WorldFrame.register(context -> {
             if (!markers.isEmpty() && SkyblockData.currentLocation() == Location.DWARVEN && enabled()) {
                 renderer.draw(context, markers, true, false);
             }

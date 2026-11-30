@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.enchanting;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentRound.Game;
@@ -94,7 +95,7 @@ public final class ExperimentationSolver implements ClientModInitializer {
         if (pairs != null) {
             var hints = pairs.hints();
             if (hints.isEmpty()) return;
-            context.draw();
+            GuiMatrix.flush(context);
             for (var hint : hints) {
                 int color = dyeColor(switch (hint.kind()) {
                     case MATCHED -> options.supMatched;
@@ -106,15 +107,15 @@ public final class ExperimentationSolver implements ClientModInitializer {
                 Slot slot = screen.getScreenHandler().getSlot(hint.slot());
                 drawHint(context, left + slot.x, top + slot.y, color);
             }
-            context.draw();
+            GuiMatrix.flush(context);
             return;
         }
 
         var clues = round.clues();
         if (clues.isEmpty()) return;
-        context.draw();
+        GuiMatrix.flush(context);
         int upcomingColor = dyeColor(options.seqUpcoming);
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         matrices.translate(0, 0, 300);
         for (var clue : clues) {
@@ -133,7 +134,7 @@ public final class ExperimentationSolver implements ClientModInitializer {
             }
         }
         matrices.pop();
-        context.draw();
+        GuiMatrix.flush(context);
     }
 
     private static int dyeColor(int id) {
@@ -142,12 +143,11 @@ public final class ExperimentationSolver implements ClientModInitializer {
 
     private static void drawHint(DrawContext context, int x, int y, int color) {
         // The overlay layer passes depth testing even over a full-slot item model.
-        var layer = RenderLayer.getGuiOverlay();
-        context.fill(layer, x + 1, y + 1, x + 15, y + 15, 0x40000000 | (color & 0xFFFFFF));
-        context.fill(layer, x, y, x + 16, y + 1, color);
-        context.fill(layer, x, y + 15, x + 16, y + 16, color);
-        context.fill(layer, x, y + 1, x + 1, y + 15, color);
-        context.fill(layer, x + 15, y + 1, x + 16, y + 15, color);
+        GuiMatrix.fillOverlay(context, x + 1, y + 1, x + 15, y + 15, 0x40000000 | (color & 0xFFFFFF));
+        GuiMatrix.fillOverlay(context, x, y, x + 16, y + 1, color);
+        GuiMatrix.fillOverlay(context, x, y + 15, x + 16, y + 16, color);
+        GuiMatrix.fillOverlay(context, x, y + 1, x + 1, y + 15, color);
+        GuiMatrix.fillOverlay(context, x + 15, y + 1, x + 16, y + 15, color);
     }
 
     private boolean accepts(MinecraftClient client, int syncId) {

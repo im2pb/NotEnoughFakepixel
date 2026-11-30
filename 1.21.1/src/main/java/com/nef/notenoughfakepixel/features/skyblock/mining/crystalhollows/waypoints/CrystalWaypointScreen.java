@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -134,13 +135,13 @@ final class CrystalWaypointScreen extends Screen {
     private static void drawPanel(DrawContext context, int screenWidth, int screenHeight, int x, int y, int width, int height) {
         context.fill(0, 0, screenWidth, screenHeight, 0xA0000000);
         context.fill(x, y, x + width, y + height, PANEL);
-        context.drawBorder(x, y, width, height, BORDER);
+        GuiMatrix.border(context, x, y, width, height, BORDER);
         context.fill(x + 1, y + 1, x + width - 1, y + 3, ACCENT);
     }
 
     private static void swatch(DrawContext context, int x, int y, int size, int color, int border) {
         context.fill(x, y, x + size, y + size, color | 0xFF000000);
-        context.drawBorder(x, y, size, size, border);
+        GuiMatrix.border(context, x, y, size, size, border);
     }
 
     private final class WaypointList extends ElementListWidget<WaypointRow> {
@@ -176,7 +177,7 @@ final class CrystalWaypointScreen extends Screen {
 
         @Override
         protected void drawHeaderAndFooterSeparators(DrawContext context) {
-            context.drawBorder(getX(), getY(), getWidth(), getHeight(), BORDER);
+            GuiMatrix.border(context, getX(), getY(), getWidth(), getHeight(), BORDER);
         }
     }
 
@@ -416,7 +417,7 @@ final class CrystalWaypointScreen extends Screen {
             protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
                 boolean chosen = customColor != null && (customColor & 0xFFFFFF) == rgb;
                 swatch(context, getX(), getY(), getWidth(), rgb, isSelected() || chosen ? WHITE : BORDER);
-                if (chosen) context.drawBorder(getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, ACCENT);
+                if (chosen) GuiMatrix.border(context, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, ACCENT);
             }
         }
     }

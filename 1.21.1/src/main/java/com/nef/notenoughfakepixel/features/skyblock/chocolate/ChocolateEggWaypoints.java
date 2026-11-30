@@ -12,8 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
@@ -48,7 +47,7 @@ public final class ChocolateEggWaypoints implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::scan);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> clear());
         ClientReceiveMessageEvents.GAME.register(this::onGameMessage);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -110,7 +109,7 @@ public final class ChocolateEggWaypoints implements ClientModInitializer {
         }
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (visibleEggs.isEmpty() || !enabled()) return;
         int argb = color.resolve(ClientConfig.configuration().chocolateFactory.chocolateChocolateEggWaypointsColor);
         renderer.render(context, visibleEggs, true, argb, 2.0, true, true);

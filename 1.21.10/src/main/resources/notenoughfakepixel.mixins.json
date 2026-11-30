@@ -13,6 +13,7 @@
         "DrawContextMixin",
         "DrawContextTextureAccessor",
         "EntityRenderDispatcherMixin",
+        "ExperienceBarMixin",
         "FishingBobberAccessor",
         "FullBlockOutlineMixin",
         "GameRendererMixin",
@@ -33,6 +34,9 @@
         "ParticleManagerMixin",
         "PlayerEntityRendererMixin",
         "PlayerInventoryMixin",
+        "RecipeBookScreenAccessor",
+        "RenderStateOverridesMixin",
+        "WeatherRenderingMixin",
         "WorldRendererMixin"
     ],
     "injectors": {

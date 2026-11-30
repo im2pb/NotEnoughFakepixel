@@ -9,8 +9,7 @@ import com.nef.notenoughfakepixel.utils.ConfigColor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderPhase;
@@ -56,7 +55,7 @@ public final class GardenWorldRenderer implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::updatePests);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             if (allocator != null) allocator.close();
         });
@@ -84,7 +83,7 @@ public final class GardenWorldRenderer implements ClientModInitializer {
         return PEST_NAME.matcher(Formatting.strip(name)).find();
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (!GardenOverlay.inGarden() || context.matrixStack() == null) return;
 
         Garden garden = ClientConfig.configuration().garden;
@@ -122,8 +121,8 @@ public final class GardenWorldRenderer implements ClientModInitializer {
         }
     }
 
-    private void drawPests(WorldRenderContext context, Garden.PestEspSettings settings, boolean throughWalls) {
-        float delta = context.tickCounter().getTickDelta(false);
+    private void drawPests(WorldFrame context, Garden.PestEspSettings settings, boolean throughWalls) {
+        float delta = context.tickDelta();
         if (settings.boxThroughWalls == throughWalls) {
             Lines lines = lines(context, settings.boxLineWidth, throughWalls, boxColor.resolve(settings.boxColor));
             for (Entity pest : pests) {
@@ -151,10 +150,10 @@ public final class GardenWorldRenderer implements ClientModInitializer {
         }
     }
 
-    private Lines lines(WorldRenderContext context, float width, boolean throughWalls, int color) {
+    private Lines lines(WorldFrame context, float width, boolean throughWalls, int color) {
         var style = new LineStyle(Math.clamp(Math.round(width), 1, 8), throughWalls);
         RenderLayer layer = LINE_LAYERS.computeIfAbsent(style, GardenWorldRenderer::createLineLayer);
-        return new Lines(context.matrixStack().peek(), consumers.getBuffer(layer), context.camera().getPos(), color);
+        return new Lines(context.matrixStack().peek(), consumers.getBuffer(layer), context.cameraPosition(), color);
     }
 
     private static RenderLayer createLineLayer(LineStyle style) {

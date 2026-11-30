@@ -5,7 +5,7 @@ import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Waypoints;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Camera;
@@ -39,24 +39,24 @@ public final class WaypointRenderer implements AutoCloseable {
     private VertexConsumerProvider.Immediate consumers;
     private VertexConsumerProvider throughWallConsumers;
 
-    static Waypoints visibleSettings(WorldRenderContext context) {
+    static Waypoints visibleSettings(WorldFrame context) {
         if (!SkyblockData.isSkyblock() || context.matrixStack() == null || context.world() == null) return null;
 
         Waypoints settings = ClientConfig.configuration().waypoints;
         return settings.generalWaypointToggle ? settings : null;
     }
 
-    void render(WorldRenderContext context, List<Waypoint> waypoints, boolean beacons, int islandColor,
+    void render(WorldFrame context, List<Waypoint> waypoints, boolean beacons, int islandColor,
                 double labelHeight, boolean showDistance) {
         render(context, waypoints, beacons, islandColor, labelHeight, showDistance, false);
     }
 
-    public void render(WorldRenderContext context, List<Waypoint> waypoints, boolean beacons, int islandColor,
+    public void render(WorldFrame context, List<Waypoint> waypoints, boolean beacons, int islandColor,
                        double labelHeight, boolean showDistance, boolean beamsAlwaysThroughWalls) {
         render(context, waypoints, beacons, islandColor, labelHeight, showDistance, beamsAlwaysThroughWalls, true);
     }
 
-    public void render(WorldRenderContext context, List<Waypoint> waypoints, boolean beacons, int islandColor,
+    public void render(WorldFrame context, List<Waypoint> waypoints, boolean beacons, int islandColor,
                        double labelHeight, boolean showDistance, boolean beamsAlwaysThroughWalls, boolean names) {
         if (waypoints.isEmpty() || context.matrixStack() == null) return;
 
@@ -85,13 +85,13 @@ public final class WaypointRenderer implements AutoCloseable {
         }
     }
 
-    void renderBlockMarkers(WorldRenderContext context, Collection<Waypoint> waypoints, int color,
+    void renderBlockMarkers(WorldFrame context, Collection<Waypoint> waypoints, int color,
                             boolean beamsAlwaysThroughWalls) {
         if (waypoints.isEmpty()) return;
 
         prepareBuffers();
         var matrices = context.matrixStack();
-        Vec3d cameraPos = context.camera().getPos();
+        Vec3d cameraPos = context.cameraPosition();
         boolean depthTestWasEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         try {
             if (!beamsAlwaysThroughWalls) renderBeams(context, matrices, cameraPos, waypoints, color, BeamVisibility.NEAR);
@@ -120,10 +120,10 @@ public final class WaypointRenderer implements AutoCloseable {
         consumers.draw();
     }
 
-    private void renderBeams(WorldRenderContext context, MatrixStack matrices, Vec3d cameraPos,
+    private void renderBeams(WorldFrame context, MatrixStack matrices, Vec3d cameraPos,
                              Collection<Waypoint> waypoints, int islandColor, BeamVisibility visibility) {
         VertexConsumerProvider vertices = visibility == BeamVisibility.NEAR ? consumers : throughWallConsumers;
-        float tickDelta = context.tickCounter().getTickDelta(false);
+        float tickDelta = context.tickDelta();
         long worldTime = context.world().getTime();
         for (Waypoint waypoint : waypoints) {
             if (visibility != BeamVisibility.THROUGH_WALLS) {

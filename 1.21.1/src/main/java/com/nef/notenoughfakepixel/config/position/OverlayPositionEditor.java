@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.config.position;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout.Bounds;
 import net.minecraft.client.MinecraftClient;
@@ -55,7 +56,7 @@ public final class OverlayPositionEditor extends Screen {
         for (var entry : entries) {
             Bounds bounds = bounds(entry);
             int color = entry == selected || entries.size() == 1 ? 0xFFAAAAAA : 0x80666666;
-            context.drawBorder(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, color);
+            GuiMatrix.border(context, bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, color);
             entry.preview.draw().accept(context, bounds);
         }
         context.drawCenteredTextWithShadow(textRenderer, getTitle(), width / 2, 8, 0xFFFFFFFF);

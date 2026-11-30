@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
@@ -10,7 +11,7 @@ import com.nef.notenoughfakepixel.variables.Slayer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -37,7 +38,7 @@ public final class SlayerHealthDisplay implements ClientModInitializer {
     public void onInitializeClient() {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> lines = List.of());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
+        HudRender.register((context, tickCounter) -> render(context));
     }
 
     private void tick(MinecraftClient client) {
@@ -97,7 +98,7 @@ public final class SlayerHealthDisplay implements ClientModInitializer {
     }
 
     private static void draw(DrawContext context, TextRenderer font, List<Text> lines, OverlayLayout.Bounds bounds) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

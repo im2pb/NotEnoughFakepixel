@@ -6,7 +6,7 @@ import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -24,7 +24,7 @@ public final class AshfangOverlay implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register((context, ticks) -> render(context));
+        HudRender.register((context, ticks) -> render(context));
     }
 
     private void render(DrawContext context) {

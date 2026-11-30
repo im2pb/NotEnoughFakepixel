@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
@@ -8,8 +9,6 @@ import com.nef.notenoughfakepixel.utils.SkyblockItemData;
 import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
@@ -62,13 +61,13 @@ public final class ReforgeHelper implements ClientModInitializer {
         field.setTooltip(Tooltip.of(Text.literal("Type the reforge to keep. Clear the field to allow rerolls again.")));
         Screens.getButtons(menu).add(field);
 
-        ScreenKeyboardEvents.allowKeyPress(menu).register((screen, key, scanCode, modifiers) -> {
+        ScreenInput.allowKeyPress(menu, (screen, key, scanCode, modifiers) -> {
             if (!field.isFocused() || key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_TAB) return true;
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) screen.setFocused(null);
             else field.keyPressed(key, scanCode, modifiers);
             return false;
         });
-        ScreenMouseEvents.beforeMouseClick(menu).register((screen, mouseX, mouseY, button) -> {
+        ScreenInput.beforeMouseClick(menu, (screen, mouseX, mouseY, button) -> {
             if (field.isFocused() && !field.isMouseOver(mouseX, mouseY)) screen.setFocused(null);
         });
         ScreenEvents.afterRender(menu).register((screen, context, mouseX, mouseY, tickDelta) -> {

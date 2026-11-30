@@ -1,17 +1,17 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays.stats;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Overlays;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
-import com.nef.notenoughfakepixel.mixin.DrawContextTextureAccessor;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -53,7 +53,7 @@ public final class PlayerStatBars implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, next) -> clear());
-        HudRenderCallback.EVENT.register((context, ticks) -> {
+        HudRender.register((context, ticks) -> {
             var client = MinecraftClient.getInstance();
             if (!(client.currentScreen instanceof ChatScreen)) render(client, context);
         });
@@ -97,7 +97,7 @@ public final class PlayerStatBars implements ClientModInitializer {
         long now = Util.getMeasuringTimeMs();
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(0, 0, FOREGROUND_Z);
@@ -110,7 +110,7 @@ public final class PlayerStatBars implements ClientModInitializer {
                     draw(context, client.textRenderer, bar, options, bounds, value);
                 }
             }
-            context.draw();
+            GuiMatrix.flush(context);
         } finally {
             matrices.pop();
         }
@@ -200,7 +200,7 @@ public final class PlayerStatBars implements ClientModInitializer {
         int width = length.width;
         int fill = pixels(width, value.fill());
         int filledWithOverflow = pixels(width, value.fill() + value.overflow());
-        context.draw();
+        GuiMatrix.flush(context);
         texture(context, bar.icon, bounds.x(), bounds.y(), BAR_HEIGHT, 0, BAR_HEIGHT, WHITE);
         texture(context, length.base, left, top, width, 0, width, WHITE);
         texture(context, length.fill, left, top, width, 0, fill, bar.fillColor.resolve(options.color()));
@@ -208,7 +208,7 @@ public final class PlayerStatBars implements ClientModInitializer {
 
         int labelWidth = font.getWidth(value.label());
         float labelScale = Math.min(1f, (width - 4f) / Math.max(1, labelWidth));
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(left + width / 2f, top + BAR_HEIGHT / 2f, 0);
@@ -233,7 +233,7 @@ public final class PlayerStatBars implements ClientModInitializer {
     private static void texture(DrawContext context, Identifier texture, int left, int top, int width, int from, int to,
                                 int color) {
         if (from >= to) return;
-        ((DrawContextTextureAccessor) (Object) context).nef$drawTintedTexture(texture, left + from, left + to, top,
+        GuiMatrix.tintedTexture(context, texture, left + from, left + to, top,
                 top + BAR_HEIGHT, 0, from / (float) width, to / (float) width, 0, 1,
                 ((color >>> 16) & 255) / 255f, ((color >>> 8) & 255) / 255f, (color & 255) / 255f,
                 (color >>> 24) / 255f);

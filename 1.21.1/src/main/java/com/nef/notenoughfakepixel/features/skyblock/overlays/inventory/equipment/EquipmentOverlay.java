@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays.inventory.equipment;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.inventory.equipment.EquipmentStore.Profile;
@@ -11,7 +13,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.StainedGlassPaneBlock;
 import net.minecraft.client.MinecraftClient;
@@ -70,12 +71,12 @@ public final class EquipmentOverlay implements ClientModInitializer {
             var consumedButtons = new BitSet();
             ScreenEvents.afterRender(inventory).register((ignored, context, mouseX, mouseY, delta) ->
                     render(client, inventory, context, mouseX, mouseY));
-            ScreenMouseEvents.allowMouseClick(inventory).register((ignored, mouseX, mouseY, button) -> {
+            ScreenInput.allowMouseClick(inventory, (ignored, mouseX, mouseY, button) -> {
                 boolean allowed = allowClick(client, inventory, mouseX, mouseY, button);
                 consumedButtons.set(button, !allowed);
                 return allowed;
             });
-            ScreenMouseEvents.allowMouseRelease(inventory).register((ignored, mouseX, mouseY, button) -> {
+            ScreenInput.allowMouseRelease(inventory, (ignored, mouseX, mouseY, button) -> {
                 boolean allowed = !consumedButtons.get(button);
                 consumedButtons.clear(button);
                 return allowed;
@@ -170,7 +171,7 @@ public final class EquipmentOverlay implements ClientModInitializer {
         Panel panel = panel(client, inventory);
         if (panel == null) return;
 
-        context.drawTexture(PANEL_TEXTURE, panel.x(), panel.y(), 0F, 0F, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        GuiMatrix.texture(context, PANEL_TEXTURE, panel.x(), panel.y(), 0F, 0F, WIDTH, HEIGHT, WIDTH, HEIGHT);
         int hovered = -1;
         for (int index = 0; index < MENU_SLOTS.length; index++) {
             int x = panel.x() + SLOT_X;
@@ -179,7 +180,7 @@ public final class EquipmentOverlay implements ClientModInitializer {
                 ItemStack item = snapshot.get(index);
                 if (!item.isEmpty()) {
                     context.drawItem(item, x, y);
-                    context.drawItemInSlot(client.textRenderer, item, x, y);
+                    GuiMatrix.stackOverlay(context, client.textRenderer, item, x, y);
                 }
             }
             if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) hovered = index;

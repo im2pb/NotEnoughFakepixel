@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -8,7 +9,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.text.ClickEvent;
@@ -39,7 +39,7 @@ public final class AutoOpenMaddox implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;
-            ScreenMouseEvents.allowMouseClick(screen).register((ignored, x, y, button) -> {
+            ScreenInput.allowMouseClick(screen, (ignored, x, y, button) -> {
                 if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || !pending(client)) return true;
                 promptUntil = 0;
                 open(client);

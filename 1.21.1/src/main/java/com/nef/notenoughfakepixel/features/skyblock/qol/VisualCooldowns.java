@@ -8,7 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -48,7 +48,7 @@ public final class VisualCooldowns implements ClientModInitializer {
             cooldowns.values().removeIf(cooldown -> cooldown.expiresAt() <= now);
         });
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> clear());
-        HudRenderCallback.EVENT.register((context, ticks) -> render(context));
+        HudRender.register((context, ticks) -> render(context));
     }
 
     public void recordUse(ClientPlayerEntity player) {

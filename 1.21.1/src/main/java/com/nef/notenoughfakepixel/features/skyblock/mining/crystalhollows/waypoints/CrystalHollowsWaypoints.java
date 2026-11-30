@@ -10,8 +10,7 @@ import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -37,7 +36,7 @@ public final class CrystalHollowsWaypoints implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         store.load();
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!managerRequested) return;
@@ -101,7 +100,7 @@ public final class CrystalHollowsWaypoints implements ClientModInitializer {
         client.keyboard.setClipboard(CrystalWaypointChat.clipboardCoordinates(x, y, z));
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (!inHollows() || context.world() == null) return;
         var config = ClientConfig.configuration();
         if (!config.waypoints.generalWaypointToggle || !config.mining.crystalHollows.crystalWaypoints) return;

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.Configuration;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -9,7 +10,7 @@ import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -33,7 +34,7 @@ public abstract class Timer implements ClientModInitializer {
 
     @Override
     public final void onInitializeClient() {
-        HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
+        HudRender.register((context, tickCounter) -> render(context));
         registerEvents();
     }
 
@@ -108,7 +109,7 @@ public abstract class Timer implements ClientModInitializer {
 
     private static void draw(DrawContext context, TextRenderer font, Identifier icon, String text, int color,
                              OverlayLayout layout, Bounds bounds) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);
@@ -116,7 +117,7 @@ public abstract class Timer implements ClientModInitializer {
             int x = 0;
             if (icon != null) {
                 int size = font.fontHeight;
-                context.drawTexture(icon, 0, 0, 0.0F, 0.0F, size, size, size, size);
+                GuiMatrix.texture(context, icon, 0, 0, 0.0F, 0.0F, size, size, size, size);
                 x = size + ICON_GAP;
             }
             context.drawTextWithShadow(font, text, x, 0, color);

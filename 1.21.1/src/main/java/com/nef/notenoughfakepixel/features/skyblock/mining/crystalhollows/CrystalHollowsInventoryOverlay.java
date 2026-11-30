@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Mining;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -14,7 +15,7 @@ import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -47,7 +48,7 @@ public final class CrystalHollowsInventoryOverlay implements ClientModInitialize
             current = null;
             owned.clear();
         });
-        HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
+        HudRender.register((context, tickCounter) -> render(context));
     }
 
     private void tick(MinecraftClient client) {
@@ -123,7 +124,7 @@ public final class CrystalHollowsInventoryOverlay implements ClientModInitialize
 
     private static void draw(DrawContext context, TextRenderer font, Panel panel, Set<String> owned,
                              OverlayLayout layout, OverlayLayout.Bounds bounds, int background) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

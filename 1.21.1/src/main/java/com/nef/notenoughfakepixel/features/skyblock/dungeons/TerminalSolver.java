@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
@@ -10,7 +11,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
@@ -93,21 +93,21 @@ public final class TerminalSolver implements ClientModInitializer {
 
     public void renderHints(MinecraftClient client, HandledScreen<?> menu, DrawContext context, int left, int top) {
         if (!ready(client, menu)) return;
-        context.draw();
+        GuiMatrix.flush(context);
         int next = nextColor.resolve(ClientConfig.configuration().dungeons.terminals.dungeonsCorrectColor);
         int upcoming = upcomingColor.resolve(ClientConfig.configuration().dungeons.terminals.dungeonsAlternativeColor);
         for (int slot = 0; slot < hints.length; slot++) {
             Slot cell = menu.getScreenHandler().getSlot(slot);
             drawHint(context, hints[slot], left + cell.x, top + cell.y, next, upcoming);
         }
-        context.draw();
+        GuiMatrix.flush(context);
     }
 
     public boolean renderCustom(MinecraftClient client, GenericContainerScreen menu, DrawContext context, int mouseX, int mouseY) {
         if (!custom(client, menu)) return false;
 
         var layout = layout(client, menu);
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         var font = client.textRenderer;
         int hovered = layout.cellAt(mouseX, mouseY);
         var config = ClientConfig.configuration().dungeons.terminals;
@@ -116,7 +116,7 @@ public final class TerminalSolver implements ClientModInitializer {
         int upcoming = solved ? upcomingColor.resolve(config.dungeonsAlternativeColor) : 0;
         long now = Util.getMeasuringTimeMs();
         context.fill(0, 0, menu.width, menu.height, 0x90000000);
-        context.draw();
+        GuiMatrix.flush(context);
         matrices.push();
         try {
             matrices.translate(layout.left(), layout.top(), 0);
@@ -133,14 +133,14 @@ public final class TerminalSolver implements ClientModInitializer {
                 context.fill(x - 1, y - 1, x + 17, y + 17, background);
                 if (!visible) continue;
                 context.drawItem(stacks[slot], x, y);
-                context.drawItemInSlot(font, stacks[slot], x, y);
+                GuiMatrix.stackOverlay(context, font, stacks[slot], x, y);
             }
-            context.draw();
+            GuiMatrix.flush(context);
             if (solved) {
                 for (int slot = 0; slot < hints.length; slot++) {
                     drawHint(context, hints[slot], (slot % COLUMNS) * CELL + 2, (slot / COLUMNS) * CELL + 2, next, upcoming);
                 }
-                context.draw();
+                GuiMatrix.flush(context);
             }
         } finally {
             matrices.pop();
@@ -252,11 +252,10 @@ public final class TerminalSolver implements ClientModInitializer {
             case NONE -> 0;
         };
         if ((color >>> 24) == 0) return;
-        var layer = RenderLayer.getGuiOverlay();
-        context.fill(layer, x, y, x + 16, y + 1, color);
-        context.fill(layer, x, y + 15, x + 16, y + 16, color);
-        context.fill(layer, x, y + 1, x + 1, y + 15, color);
-        context.fill(layer, x + 15, y + 1, x + 16, y + 15, color);
+        GuiMatrix.fillOverlay(context, x, y, x + 16, y + 1, color);
+        GuiMatrix.fillOverlay(context, x, y + 15, x + 16, y + 16, color);
+        GuiMatrix.fillOverlay(context, x, y + 1, x + 1, y + 15, color);
+        GuiMatrix.fillOverlay(context, x + 15, y + 1, x + 16, y + 15, color);
     }
 
     private static TerminalLayout layout(MinecraftClient client, GenericContainerScreen menu) {

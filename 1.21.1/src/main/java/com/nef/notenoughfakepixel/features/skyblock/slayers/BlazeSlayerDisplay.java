@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -7,7 +8,7 @@ import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -58,7 +59,7 @@ public final class BlazeSlayerDisplay implements ClientModInitializer {
     public void onInitializeClient() {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, newWorld) -> clear());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        HudRenderCallback.EVENT.register((context, tickCounter) -> renderPillar(context));
+        HudRender.register((context, tickCounter) -> renderPillar(context));
     }
 
     private void tick(MinecraftClient client) {
@@ -189,7 +190,7 @@ public final class BlazeSlayerDisplay implements ClientModInitializer {
         var client = MinecraftClient.getInstance();
         if (pillarTitle == null || pillar == null || !pillar.isAlive() || !active() || client.options.hudHidden
                 || !ClientConfig.configuration().slayer.infernoDemonlord.slayerFirePillarDisplay) return;
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(context.getScaledWindowWidth() / 2f, context.getScaledWindowHeight() / 2f - 32, 0);

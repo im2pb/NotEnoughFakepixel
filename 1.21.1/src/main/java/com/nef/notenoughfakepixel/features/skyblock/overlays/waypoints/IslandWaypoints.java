@@ -6,8 +6,7 @@ import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 
 import java.util.List;
 
@@ -17,7 +16,7 @@ public abstract class IslandWaypoints implements ClientModInitializer {
 
     @Override
     public final void onInitializeClient() {
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -39,7 +38,7 @@ public abstract class IslandWaypoints implements ClientModInitializer {
         return true;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (SkyblockData.currentLocation() != island()) return;
 
         Waypoints settings = WaypointRenderer.visibleSettings(context);

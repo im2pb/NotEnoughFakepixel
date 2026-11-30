@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.garden;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.utils.SkyblockItemData;
@@ -56,7 +57,7 @@ public final class VacuumPestsBag {
     public static void drawCount(DrawContext context, TextRenderer font, int x, int y, int count) {
         String text = Integer.toString(count);
         int color = COUNT_COLOR.resolve(ClientConfig.configuration().garden.vacuumPestsBag.color) | 0xFF000000;
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(0, 0, 200);

@@ -4,9 +4,8 @@ import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.HudRender;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.CarpetBlock;
@@ -31,8 +30,8 @@ final class EtherwarpOverlay {
     private Target target;
 
     void register() {
-        WorldRenderEvents.LAST.register(this::drawBlock);
-        HudRenderCallback.EVENT.register((context, ticks) -> drawWarning(context));
+        WorldFrame.register(this::drawBlock);
+        HudRender.register((context, ticks) -> drawWarning(context));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -45,7 +44,7 @@ final class EtherwarpOverlay {
         target = null;
     }
 
-    private void drawBlock(WorldRenderContext context) {
+    private void drawBlock(WorldFrame context) {
         if (target == null || target.bounds() == null || MinecraftClient.getInstance().currentScreen != null) return;
 
         var settings = ClientConfig.configuration().qol.etherwarpSettings;

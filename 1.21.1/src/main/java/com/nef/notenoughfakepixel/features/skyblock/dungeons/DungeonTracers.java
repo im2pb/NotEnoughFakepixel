@@ -9,8 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.sound.SoundEvents;
@@ -31,7 +30,7 @@ public final class DungeonTracers implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> targets = List.of());
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -62,10 +61,10 @@ public final class DungeonTracers implements ClientModInitializer {
         ModSounds.playAtPlayer(MinecraftClient.getInstance(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0F, 1.0F);
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         var client = MinecraftClient.getInstance();
         if (targets.isEmpty() || !DungeonContext.active() || client.player == null || context.world() != client.world) return;
-        float delta = context.tickCounter().getTickDelta(false);
+        float delta = context.tickDelta();
         var eye = client.player.getCameraPosVec(delta);
         var settings = ClientConfig.configuration().dungeons.general;
         for (var marker : targets) {

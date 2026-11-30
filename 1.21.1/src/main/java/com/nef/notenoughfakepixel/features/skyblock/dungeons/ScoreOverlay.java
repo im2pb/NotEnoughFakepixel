@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
@@ -12,7 +13,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -48,7 +49,7 @@ public final class ScoreOverlay implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::update);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
-        HudRenderCallback.EVENT.register((context, ticks) -> render(context));
+        HudRender.register((context, ticks) -> render(context));
     }
 
     private void update(MinecraftClient client) {
@@ -219,7 +220,7 @@ public final class ScoreOverlay implements ClientModInitializer {
 
     private static void draw(DrawContext context, TextRenderer font, List<Text> lines, OverlayLayout layout,
                              OverlayLayout.Bounds bounds, int color) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

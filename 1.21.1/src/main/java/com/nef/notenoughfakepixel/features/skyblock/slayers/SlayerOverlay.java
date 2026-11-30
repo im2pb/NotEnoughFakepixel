@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Slayer.SlayerOverlaySettings;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -10,7 +11,7 @@ import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.variables.Location;
 import com.nef.notenoughfakepixel.variables.Slayer;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -28,7 +29,7 @@ public final class SlayerOverlay implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register((context, ticks) -> render(MinecraftClient.getInstance(), context));
+        HudRender.register((context, ticks) -> render(MinecraftClient.getInstance(), context));
     }
 
     private static void render(MinecraftClient client, DrawContext context) {
@@ -82,7 +83,7 @@ public final class SlayerOverlay implements ClientModInitializer {
 
     private static void draw(DrawContext context, TextRenderer font, List<String> lines, OverlayLayout layout,
                              OverlayLayout.Bounds bounds, SlayerOverlaySettings settings) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

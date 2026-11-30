@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.garden;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Garden;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -11,7 +12,7 @@ import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -44,7 +45,7 @@ public final class GardenOverlay implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register(this::render);
+        HudRender.register(this::render);
     }
 
     private void render(DrawContext context, RenderTickCounter tickCounter) {
@@ -117,7 +118,7 @@ public final class GardenOverlay implements ClientModInitializer {
 
     private static void drawPanel(DrawContext context, TextRenderer font, List<String> lines, OverlayLayout layout,
                                   Bounds bounds, int color) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(bounds.x(), bounds.y(), 0);

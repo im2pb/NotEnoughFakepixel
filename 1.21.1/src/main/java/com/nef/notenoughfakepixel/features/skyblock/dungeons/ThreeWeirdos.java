@@ -9,8 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -49,7 +48,7 @@ public final class ThreeWeirdos implements ClientModInitializer {
         ClientReceiveMessageEvents.ALLOW_GAME.register(this::allowMessage);
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> clearAnswer());
         ClientTickEvents.END_CLIENT_TICK.register(this::updateChest);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -144,7 +143,7 @@ public final class ThreeWeirdos implements ClientModInitializer {
         return null;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (chest == null || !enabled()) return;
         Box box = new Box(chest).expand(0.05, 0.002, 0.05);
         renderer.draw(context, List.of(new WorldBoxRenderer.Marker(box, 0x8000FF00)), true, false);

@@ -98,6 +98,10 @@ java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
+tasks.withType<net.fabricmc.loom.task.DownloadAssetsTask>().configureEach {
+    doNotTrackState("Loom manages the shared Minecraft asset cache and its temporary lock files.")
+}
+
 tasks.processResources {
     val metadata = mapOf(
         "version" to modVersion,

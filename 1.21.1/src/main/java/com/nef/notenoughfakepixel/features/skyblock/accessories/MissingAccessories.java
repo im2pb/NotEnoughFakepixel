@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.accessories;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
@@ -10,7 +11,6 @@ import com.nef.notenoughfakepixel.serverdata.AccessoriesData.Catalog;
 import com.nef.notenoughfakepixel.serverdata.AccessoriesData.Estimate;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -35,7 +35,7 @@ public final class MissingAccessories implements ClientModInitializer {
             ScreenEvents.afterRender(bag).register((ignored, context, x, y, delta) -> render(client, bag, context, x, y));
             ScreenMouseEvents.allowMouseScroll(bag).register((ignored, x, y, horizontal, vertical) ->
                     !scan.active(client, bag) || !panels.missing.scrollAt(x, y, vertical));
-            ScreenKeyboardEvents.allowKeyPress(bag).register((ignored, key, scanCode, modifiers) -> {
+            ScreenInput.allowKeyPress(bag, (ignored, key, scanCode, modifiers) -> {
                 if (!scan.active(client, bag)) return true;
                 var settings = ClientConfig.configuration().accessories;
                 if (key == settings.accessoriesDataScrollUpKey && panels.missing.scroll(-1)) return false;

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalPracticeBoard.Mode;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
@@ -92,7 +93,7 @@ public final class TerminalSimulator extends Screen {
         int upcoming = upcomingColor.resolve(settings.dungeonsAlternativeColor);
         int hovered = layout.cellAt(mouseX, mouseY);
         int boardWidth = board.columns() * CELL;
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(layout.left(), layout.top(), 0);
@@ -104,14 +105,14 @@ public final class TerminalSimulator extends Screen {
                 int y = cell / board.columns() * CELL + 2;
                 context.fill(x - 1, y - 1, x + 17, y + 17, cell == hovered ? 0xFF454B57 : 0xFF292D35);
                 context.drawItem(board.stack(cell), x, y);
-                context.drawItemInSlot(textRenderer, board.stack(cell), x, y);
+                GuiMatrix.stackOverlay(context, textRenderer, board.stack(cell), x, y);
             }
-            context.draw();
+            GuiMatrix.flush(context);
             for (int cell = 0; cell < board.columns() * board.rows(); cell++) {
                 TerminalSolver.drawHint(context, board.hint(cell), cell % board.columns() * CELL + 2,
                         cell / board.columns() * CELL + 2, next, upcoming);
             }
-            context.draw();
+            GuiMatrix.flush(context);
         } finally {
             matrices.pop();
         }

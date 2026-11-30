@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.alerts;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -10,7 +11,7 @@ import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -62,7 +63,7 @@ public final class Alerts implements ClientModInitializer {
         });
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> onChat(message));
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> expiresAt = 0);
-        HudRenderCallback.EVENT.register((context, ticks) -> render(context));
+        HudRender.register((context, ticks) -> render(context));
     }
 
     public static void open() {
@@ -156,7 +157,7 @@ public final class Alerts implements ClientModInitializer {
         int height = context.getScaledWindowHeight();
         var font = client.textRenderer;
         float scale = Math.min(6.0F, Math.max(1, width - 16) / (float) Math.max(1, font.getWidth(displayed)));
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(width / 2.0F, Math.max(8, height / 2.0F - 15 * scale), 0);

@@ -3,7 +3,7 @@ package com.nef.notenoughfakepixel.features.skyblock.diana;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
 import com.nef.notenoughfakepixel.variables.Mayor;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -22,7 +22,7 @@ public final class DianaContext {
         return camera.getPos().add(Vec3d.fromPolar(camera.getPitch(), camera.getYaw()).multiply(0.25));
     }
 
-    static void drawTracer(WorldBoxRenderer renderer, WorldRenderContext context, Vec3d start, BlockPos target, int color) {
+    static void drawTracer(WorldBoxRenderer renderer, WorldFrame context, Vec3d start, BlockPos target, int color) {
         Vec3d end = Vec3d.ofBottomCenter(target);
         if ((color >>> 24) > 0 && start.squaredDistanceTo(end) > 0.01) {
             renderer.drawPath(context, List.of(start, end), color, true);

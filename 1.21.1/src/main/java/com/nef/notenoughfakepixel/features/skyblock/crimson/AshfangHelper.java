@@ -16,8 +16,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.world.ClientWorld;
@@ -93,7 +92,7 @@ public final class AshfangHelper implements ClientModInitializer {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, nextWorld) -> clear());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> waypoints.close());
         ClientReceiveMessageEvents.ALLOW_GAME.register(this::allowMessage);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
     }
 
     private void tick(MinecraftClient client) {
@@ -261,7 +260,7 @@ public final class AshfangHelper implements ClientModInitializer {
                 && ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangHitboxes ? color : null;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         var client = MinecraftClient.getInstance();
         if (context.world() != world || !inArena(client)) return;
         var config = ClientConfig.configuration();

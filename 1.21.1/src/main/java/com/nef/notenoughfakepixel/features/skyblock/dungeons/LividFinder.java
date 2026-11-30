@@ -11,8 +11,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -58,7 +57,7 @@ public final class LividFinder implements ClientModInitializer {
             clearTarget();
             skins.clear();
         });
-        WorldRenderEvents.LAST.register(this::renderTracer);
+        WorldFrame.register(this::renderTracer);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> lines.close());
     }
 
@@ -120,12 +119,12 @@ public final class LividFinder implements ClientModInitializer {
         return decoy != null && decoy != variant;
     }
 
-    private void renderTracer(WorldRenderContext context) {
+    private void renderTracer(WorldFrame context) {
         if (!enabled() || ClientConfig.configuration().dungeons.general.dungeonsLividFinderRender != 0) return;
         Entity entity = target(boss) ? boss : target(label) ? label : null;
         if (entity == null || entity.getWorld() != context.world()) return;
 
-        float delta = context.tickCounter().getTickDelta(false);
+        float delta = context.tickDelta();
         Vec3d end = entity.getLerpedPos(delta);
         if (entity == boss) end = end.add(0, boss.getHeight() * 0.5, 0);
         var camera = context.camera();

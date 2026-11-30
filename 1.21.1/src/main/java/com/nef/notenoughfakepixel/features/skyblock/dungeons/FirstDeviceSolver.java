@@ -9,8 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ButtonBlock;
@@ -56,7 +55,7 @@ public final class FirstDeviceSolver implements ClientModInitializer {
                 reset(MinecraftClient.getInstance().world);
             }
         });
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
     }
 
@@ -139,7 +138,7 @@ public final class FirstDeviceSolver implements ClientModInitializer {
                 && pos.getZ() >= DISPLAY.getZ() && pos.getZ() < DISPLAY.getZ() + SIDE;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         if (step >= solution.size() || world != context.world() || !enabled()) return;
         var settings = ClientConfig.configuration().dungeons.terminals;
         int correct = correctColor.resolve(settings.dungeonsCorrectColor);

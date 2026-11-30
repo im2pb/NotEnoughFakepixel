@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.slotlocking;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
@@ -10,7 +12,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -30,7 +31,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 
@@ -82,9 +82,9 @@ public final class SlotLocking implements ClientModInitializer {
             ScreenEvents.remove(screen).register(removed -> {
                 if (edit != null && edit.screen() == screen) edit = null;
             });
-            ScreenKeyboardEvents.allowKeyPress(screen).register((ignored, key, scanCode, modifiers) ->
+            ScreenInput.allowKeyPress(screen, (ignored, key, scanCode, modifiers) ->
                     !beginEdit(client, screen, key));
-            ScreenKeyboardEvents.allowKeyRelease(screen).register((ignored, key, scanCode, modifiers) ->
+            ScreenInput.allowKeyRelease(screen, (ignored, key, scanCode, modifiers) ->
                     !finishEdit(client, screen, key));
         });
     }
@@ -266,7 +266,7 @@ public final class SlotLocking implements ClientModInitializer {
         Edit gesture = edit != null && edit.screen() == screen && edit.profile().equals(profile) ? edit : null;
         boolean preview = settings.enableSlotBinding && gesture != null && gesture.index() >= HOTBAR_SIZE;
 
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(left, top, 250);
@@ -307,11 +307,11 @@ public final class SlotLocking implements ClientModInitializer {
         int length = (int) Math.hypot(dx, dy);
         if (length < 9) return;
 
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(x1, y1, 0);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotation((float) Math.atan2(dy, dx)));
+            matrices.rotate((float) Math.atan2(dy, dx));
             context.fill(8, 0, length, 1, LINK_COLOR);
         } finally {
             matrices.pop();
@@ -319,7 +319,7 @@ public final class SlotLocking implements ClientModInitializer {
     }
 
     private static void drawIcon(DrawContext context, Identifier texture, Slot slot, float alpha) {
-        context.drawTexturedQuad(texture, slot.x, slot.x + 16, slot.y, slot.y + 16, 0,
+        GuiMatrix.tintedTexture(context, texture, slot.x, slot.x + 16, slot.y, slot.y + 16, 0,
                 0, 1, 0, 1, 1, 1, 1, alpha);
     }
 

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
@@ -11,7 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.block.MapColor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -26,7 +27,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,7 +59,7 @@ public final class DungeonMap implements ClientModInitializer {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset(client));
         ClientLifecycleEvents.CLIENT_STOPPING.register(this::reset);
         ClientReceiveMessageEvents.GAME.register(this::onMessage);
-        HudRenderCallback.EVENT.register(this::render);
+        HudRender.register(this::render);
     }
 
     private void update(MinecraftClient client) {
@@ -167,7 +167,7 @@ public final class DungeonMap implements ClientModInitializer {
         int maxX = Math.min(x + bounds.width(), context.getScaledWindowWidth());
         int maxY = Math.min(y + bounds.height(), context.getScaledWindowHeight());
         context.enableScissor(x, y, maxX, maxY);
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(x, y, 0);
@@ -178,20 +178,20 @@ public final class DungeonMap implements ClientModInitializer {
             matrices.pop();
             context.disableScissor();
         }
-        context.drawBorder(x, y, bounds.width(), bounds.height(), borderColor.resolve(border));
+        GuiMatrix.border(context, x, y, bounds.width(), bounds.height(), borderColor.resolve(border));
     }
 
     private void drawMap(DrawContext context, float yaw, boolean rotate) {
         boolean rotating = rotate && !extraStats && localMarker != null;
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             if (rotating) {
                 matrices.translate(CENTER, CENTER, 0);
-                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mapRotation(yaw, true, false, localMarker)));
+                matrices.rotateDegrees(mapRotation(yaw, true, false, localMarker));
                 matrices.translate(-mapCoordinate(localMarker.x()), -mapCoordinate(localMarker.z()), 0);
             }
-            context.drawTexturedQuad(textureId, 0, MAP_SIZE, 0, MAP_SIZE, 0, 0, 1, 0, 1, 1, 1, 1, 1);
+            GuiMatrix.tintedTexture(context, textureId, 0, MAP_SIZE, 0, MAP_SIZE, 0, 0, 1, 0, 1, 1, 1, 1, 1);
 
             int colorIndex = 0;
             for (MapDecoration marker : decorations) {
@@ -215,11 +215,11 @@ public final class DungeonMap implements ClientModInitializer {
     }
 
     private static void drawMarker(DrawContext context, MapDecoration marker, boolean teammate, int tint) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(mapCoordinate(marker.x()), mapCoordinate(marker.z()), 1);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((marker.rotation() & 15) * 22.5F));
+            matrices.rotateDegrees((marker.rotation() & 15) * 22.5F);
             var spriteMarker = teammate && marker.type().equals(MapDecorationTypes.BLUE_MARKER)
                     ? new MapDecoration(MapDecorationTypes.PLAYER, (byte) 0, (byte) 0, (byte) 0, Optional.empty()) : marker;
             var sprite = MinecraftClient.getInstance().getMapDecorationsAtlasManager().getSprite(spriteMarker);
@@ -232,11 +232,11 @@ public final class DungeonMap implements ClientModInitializer {
     }
 
     private static void drawPlayerArrow(DrawContext context, float x, float y, float angle) {
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         matrices.push();
         try {
             matrices.translate(x, y, 2);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(angle));
+            matrices.rotateDegrees(angle);
             context.fill(-1, -5, 1, -3, 0xFF72F56B);
             context.fill(-2, -3, 2, -1, 0xFF72F56B);
             context.fill(-3, -1, 3, 1, 0xFF72F56B);

@@ -1,7 +1,7 @@
 package com.nef.notenoughfakepixel.utils;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderPhase;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -22,7 +22,7 @@ public final class WorldBoxRenderer implements AutoCloseable {
     private BufferAllocator allocator;
     private VertexConsumerProvider.Immediate consumers;
 
-    public void draw(WorldRenderContext context, Collection<Marker> markers, boolean filled, boolean throughWalls) {
+    public void draw(WorldFrame context, Collection<Marker> markers, boolean filled, boolean throughWalls) {
         if (markers.isEmpty() || context.matrixStack() == null) return;
         prepareBuffer();
 
@@ -30,7 +30,7 @@ public final class WorldBoxRenderer implements AutoCloseable {
                 ? (throughWalls ? Layers.THROUGH_WALL_FILL : Layers.FILL)
                 : (throughWalls ? Layers.THROUGH_WALL_LINES : Layers.LINES);
         var matrices = context.matrixStack();
-        var camera = context.camera().getPos();
+        var camera = context.cameraPosition();
         boolean depthWasEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         try {
             if (throughWalls) RenderSystem.disableDepthTest();
@@ -58,16 +58,16 @@ public final class WorldBoxRenderer implements AutoCloseable {
         }
     }
 
-    public void drawPath(WorldRenderContext context, List<Vec3d> path, int color, boolean throughWalls) {
+    public void drawPath(WorldFrame context, List<Vec3d> path, int color, boolean throughWalls) {
         drawPath(context, path, index -> color, throughWalls);
     }
 
-    public void drawPath(WorldRenderContext context, List<Vec3d> path, IntUnaryOperator colorAt, boolean throughWalls) {
+    public void drawPath(WorldFrame context, List<Vec3d> path, IntUnaryOperator colorAt, boolean throughWalls) {
         if (path.size() < 2 || context.matrixStack() == null) return;
         prepareBuffer();
 
         var matrix = context.matrixStack().peek();
-        var camera = context.camera().getPos();
+        var camera = context.cameraPosition();
         boolean depthWasEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         try {
             if (throughWalls) RenderSystem.disableDepthTest();
@@ -90,7 +90,7 @@ public final class WorldBoxRenderer implements AutoCloseable {
         }
     }
 
-    public void drawBillboards(WorldRenderContext context, Collection<Vec3d> points, float size, int color) {
+    public void drawBillboards(WorldFrame context, Collection<Vec3d> points, float size, int color) {
         if (points.isEmpty() || context.matrixStack() == null) return;
         prepareBuffer();
 

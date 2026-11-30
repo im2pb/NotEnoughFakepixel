@@ -10,8 +10,7 @@ import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -55,7 +54,7 @@ public final class FairySouls implements ClientModInitializer {
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> renderer.close());
         ClientReceiveMessageEvents.GAME.register(this::onGameMessage);
-        WorldRenderEvents.LAST.register(this::render);
+        WorldFrame.register(this::render);
     }
 
     private void onGameMessage(Text message, boolean overlay) {
@@ -97,7 +96,7 @@ public final class FairySouls implements ClientModInitializer {
         return tied ? null : nearest;
     }
 
-    private void render(WorldRenderContext context) {
+    private void render(WorldFrame context) {
         var settings = WaypointRenderer.visibleSettings(context);
         if (settings == null) return;
         var fairySouls = settings.fairySoulWaypointsSettings;

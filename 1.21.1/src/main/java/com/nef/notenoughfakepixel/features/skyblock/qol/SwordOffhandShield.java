@@ -7,7 +7,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
+import net.minecraft.registry.tag.ItemTags;
 
 public final class SwordOffhandShield {
     private SwordOffhandShield() {
@@ -21,6 +21,6 @@ public final class SwordOffhandShield {
         }
 
         ItemStack mainHand = localPlayer.getMainHandStack();
-        return mainHand.getItem() instanceof SwordItem || SkyblockItemData.isAspect(SkyblockItemData.id(mainHand));
+        return mainHand.isIn(ItemTags.SWORDS) || SkyblockItemData.isAspect(SkyblockItemData.id(mainHand));
     }
 }

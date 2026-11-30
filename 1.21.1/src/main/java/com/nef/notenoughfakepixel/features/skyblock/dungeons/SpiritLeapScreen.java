@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.serverdata.SkyblockSidebar;
 import net.minecraft.client.MinecraftClient;
@@ -62,7 +63,7 @@ public final class SpiritLeapScreen extends GenericContainerScreen {
             int y = card.y();
             boolean hovered = card.contains(mouseX, mouseY);
             context.fill(x, y, x + card.width(), y + card.height(), hovered ? 0xF0353E53 : 0xE5212633);
-            context.drawBorder(x, y, card.width(), card.height(), hovered ? 0xFF88B9FF : 0xFF525E77);
+            GuiMatrix.border(context, x, y, card.width(), card.height(), hovered ? 0xFF88B9FF : 0xFF525E77);
             context.drawItem(card.stack(), x + 8, y + (card.height() - 16) / 2);
             int labelWidth = card.width() - 34;
             context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(card.name(), labelWidth),

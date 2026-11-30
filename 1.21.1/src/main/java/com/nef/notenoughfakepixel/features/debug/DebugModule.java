@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.debug;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Debug;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
@@ -14,7 +15,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.sound.SoundInstance;
@@ -39,12 +39,12 @@ public final class DebugModule implements ClientModInitializer {
             if (!(screen instanceof HandledScreen<?> inventory)) return;
 
             copyKeyDown = false;
-            ScreenKeyboardEvents.afterKeyPress(screen).register((current, key, scanCode, modifiers) -> {
+            ScreenInput.afterKeyPress(screen, (current, key, scanCode, modifiers) -> {
                 if (key != GLFW.GLFW_KEY_RIGHT_CONTROL || copyKeyDown) return;
                 copyKeyDown = true;
                 copyHoveredItem(client, inventory);
             });
-            ScreenKeyboardEvents.afterKeyRelease(screen).register((current, key, scanCode, modifiers) -> {
+            ScreenInput.afterKeyRelease(screen, (current, key, scanCode, modifiers) -> {
                 if (key == GLFW.GLFW_KEY_RIGHT_CONTROL) copyKeyDown = false;
             });
         });

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows;
 
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -10,13 +11,12 @@ import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.variables.Location;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import org.lwjgl.opengl.GL11;
 
 import java.util.function.Consumer;
@@ -36,7 +36,7 @@ public final class CrystalHollowsMap implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register(this::render);
+        HudRender.register(this::render);
     }
 
     private void render(DrawContext context, RenderTickCounter tickCounter) {
@@ -82,17 +82,17 @@ public final class CrystalHollowsMap implements ClientModInitializer {
         Identifier marker = worldX < WORLD_MIN || worldX > WORLD_MAX || worldZ < WORLD_MIN || worldZ > WORLD_MAX
                 ? EDGE_MARKER : ARROW;
 
-        var matrices = context.getMatrices();
+        var matrices = new GuiMatrix(context);
         boolean blendWasEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         matrices.push();
         try {
-            context.drawTexture(texture, x, y, width, width, 0, 0, MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE,
+            GuiMatrix.texture(context, texture, x, y, width, width, 0, 0, MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE,
                     MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE);
             matrices.translate(markerX, markerY, 0);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(yaw - 180));
-            context.drawTexture(marker, -MARGIN, -MARGIN, MARKER_SIZE, MARKER_SIZE, 0, 0, MARKER_TEXTURE_SIZE,
+            matrices.rotateDegrees(yaw - 180);
+            GuiMatrix.texture(context, marker, -MARGIN, -MARGIN, MARKER_SIZE, MARKER_SIZE, 0, 0, MARKER_TEXTURE_SIZE,
                     MARKER_TEXTURE_SIZE, MARKER_TEXTURE_SIZE, MARKER_TEXTURE_SIZE);
         } finally {
             matrices.pop();
