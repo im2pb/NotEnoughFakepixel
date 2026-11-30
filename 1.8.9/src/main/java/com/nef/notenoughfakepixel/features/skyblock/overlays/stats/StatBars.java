@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StringUtils;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
-import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -180,30 +179,59 @@ public class StatBars {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRender(RenderGameOverlayEvent.Post e) {
+        Minecraft mc = Minecraft.getMinecraft();
         if (e.type == RenderGameOverlayEvent.ElementType.ALL
-                && !(Minecraft.getMinecraft().currentScreen instanceof GuiChat)) {
+                && mc.currentScreen != null && !(mc.currentScreen instanceof GuiChat)) {
             renderBars();
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onChatRender(GuiScreenEvent.DrawScreenEvent.Post e) {
-        if (e.gui instanceof GuiChat) renderBars();
+    public void onChatRender(RenderGameOverlayEvent.Chat e) {
+        if (Minecraft.getMinecraft().currentScreen instanceof GuiChat) renderBars();
     }
 
-    private void renderBars() {
-        if (!Config.feature.overlays.statBars.statOverlay || !STATS.isValid()) return;
+    public static void renderClosedChatHud(Minecraft mc) {
+        if (mc.currentScreen != null || mc.theWorld == null || mc.thePlayer == null
+                || mc.gameSettings.hideGUI || !barsEnabled()) return;
+
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
+        GlStateManager.pushMatrix();
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        GlStateManager.pushMatrix();
+        try {
+            mc.entityRenderer.setupOverlayRendering();
+            GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+            renderBars();
+        } finally {
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(GL11.GL_PROJECTION);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        }
+    }
+
+    private static boolean barsEnabled() {
+        return Config.feature.overlays.statBars.statOverlay && STATS.isValid();
+    }
+
+    private static void renderBars() {
+        if (!barsEnabled()) return;
 
         boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        boolean alphaEnabled = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+        boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
         GlStateManager.disableDepth();
         try {
             drawEnabledBars();
         } finally {
+            if (!blendEnabled) GlStateManager.disableBlend();
+            if (!alphaEnabled) GlStateManager.disableAlpha();
             if (depthEnabled) GlStateManager.enableDepth();
         }
     }
 
-    private void drawEnabledBars() {
+    private static void drawEnabledBars() {
         for (BarType type : BarType.values()) {
             switch (type) {
                 case HEALTH:
@@ -291,7 +319,7 @@ public class StatBars {
     // Rendering
     // -----------------------------------------------------------------------
 
-    private void drawBar(BarType type, BarLength length) {
+    private static void drawBar(BarType type, BarLength length) {
         int x = type.getX();
         int y = type.getY();
 
@@ -330,7 +358,7 @@ public class StatBars {
      *   <li>Overflow fill (right of fill line) — tinted by the overflow colour.</li>
      * </ol>
      */
-    private void drawMultiLayeredBar(BarType type, int x, int y, BarLength length) {
+    private static void drawMultiLayeredBar(BarType type, int x, int y, BarLength length) {
         int barWidth  = length.width;
         float fill    = type.getFill();
         int fillPx    = Math.round(barWidth * fill);
@@ -373,7 +401,7 @@ public class StatBars {
         GlStateManager.color(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, c.getAlpha() / 255f);
     }
 
-    private String getLabel(BarType type) {
+    private static String getLabel(BarType type) {
         switch (type) {
             case HEALTH:  return STATS.getHealth() + "/" + STATS.getMaxHealth();
             case MANA:    return STATS.getMana()   + "/" + STATS.getMaxMana();
@@ -388,7 +416,7 @@ public class StatBars {
     // Bar length helpers
     // -----------------------------------------------------------------------
 
-    public BarLength getBarLength(BarType type) {
+    public static BarLength getBarLength(BarType type) {
         switch (type) {
             case HEALTH:  return fromIndex(Config.feature.overlays.healthBarSettings.barLengthH);
             case MANA:    return fromIndex(Config.feature.overlays.manaBarSettings.barLengthM);
@@ -398,7 +426,7 @@ public class StatBars {
         }
     }
 
-    private BarLength fromIndex(int i) {
+    private static BarLength fromIndex(int i) {
         switch (i) {
             case 0:  return BarLength.TINY;
             case 1:  return BarLength.SMALL;

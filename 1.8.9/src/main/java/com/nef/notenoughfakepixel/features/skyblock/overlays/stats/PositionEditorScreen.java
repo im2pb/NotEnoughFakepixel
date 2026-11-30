@@ -31,7 +31,7 @@ public class PositionEditorScreen extends GuiScreen {
             Position pos = editingPositions.get(type);
             int x = pos.getRawX();
             int y = pos.getRawY();
-            StatBars.BarLength length = new StatBars().getBarLength(type);
+            StatBars.BarLength length = StatBars.getBarLength(type);
             int w = length.width;
 
             GlStateManager.pushMatrix();
@@ -61,7 +61,7 @@ public class PositionEditorScreen extends GuiScreen {
             Position pos = editingPositions.get(type);
             int x = pos.getRawX();
             int y = pos.getRawY();
-            StatBars.BarLength length = new StatBars().getBarLength(type);
+            StatBars.BarLength length = StatBars.getBarLength(type);
 
             if (mouseX >= x && mouseX <= x + length.width && mouseY >= y && mouseY <= y + StatBars.BAR_H) {
                 draggingBar = type;
@@ -92,7 +92,7 @@ public class PositionEditorScreen extends GuiScreen {
             int screenWidth = res.getScaledWidth();
             int screenHeight = res.getScaledHeight();
 
-            int barWidth = new StatBars().getBarLength(draggingBar).width;
+            int barWidth = StatBars.getBarLength(draggingBar).width;
 
             int vanillaHotbarX = (screenWidth / 2) - (barWidth / 2);
             int vanillaHotbarY = screenHeight - 49; // Vanilla position just above hotbar

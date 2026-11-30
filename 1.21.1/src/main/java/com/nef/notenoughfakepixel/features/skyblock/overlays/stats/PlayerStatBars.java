@@ -1,22 +1,20 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays.stats;
 
-import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Overlays;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
+import com.nef.notenoughfakepixel.platform.GuiMatrix;
+import com.nef.notenoughfakepixel.platform.HudRender;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-import com.nef.notenoughfakepixel.platform.HudRender;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.text.Text;
@@ -55,14 +53,13 @@ public final class PlayerStatBars implements ClientModInitializer {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, next) -> clear());
         HudRender.register((context, ticks) -> {
             var client = MinecraftClient.getInstance();
-            if (!(client.currentScreen instanceof ChatScreen)) render(client, context);
+            if (client.currentScreen != null) render(client, context);
         });
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof ChatScreen) {
-                ScreenEvents.afterRender(screen).register((ignored, context, mouseX, mouseY, delta) ->
-                        render(client, context));
-            }
-        });
+    }
+
+    public void renderClosedChatHud(DrawContext context) {
+        var client = MinecraftClient.getInstance();
+        if (client.currentScreen == null && client.getOverlay() == null) render(client, context);
     }
 
     public Text actionBar(MinecraftClient client, Text message) {
