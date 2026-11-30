@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.diana;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.DianaF.BurrowSettings;
@@ -145,7 +147,7 @@ public final class DianaBurrows implements ClientModInitializer {
         var settings = config.diana.burrowSettings;
         boolean visible = config.waypoints.generalWaypointToggle && (settings.dianaShowWaypointsBurrows
                 || settings.dianaShowTracersWaypoints || settings.dianaShowLabelsWaypoints);
-        if ((!visible && !config.diana.dianaWaypointSounds) || point.squaredDistanceTo(client.player.getPos()) > 24 * 24) return;
+        if ((!visible && !config.diana.dianaWaypointSounds) || point.squaredDistanceTo(EntityAccess.position(client.player)) > 24 * 24) return;
         BlockPos pos = centeredBurrow(point);
         if (pos == null || dug.containsKey(pos) || !ground(client.world, pos)) return;
         if (particle == ParticleTypes.ENCHANT && Math.abs(packet.getOffsetY() + 0.1F) > 0.005F) return;
@@ -162,7 +164,7 @@ public final class DianaBurrows implements ClientModInitializer {
 
     public void observeSound(MinecraftClient client, PlaySoundS2CPacket packet) {
         if (client.world != world || world == null || !DianaContext.active()
-                || !packet.getSound().value().getId().equals(SoundEvents.BLOCK_NOTE_BLOCK_HARP.value().getId())
+                || !GameDataAccess.soundId(packet.getSound().value()).equals(GameDataAccess.soundId(SoundEvents.BLOCK_NOTE_BLOCK_HARP.value()))
                 || Math.abs(packet.getVolume() - 1) > 0.05F) return;
         long now = Util.getMeasuringTimeMs();
         if (!echo.sound(new Vec3d(packet.getX(), packet.getY(), packet.getZ()), packet.getPitch(), now)) return;
@@ -175,7 +177,7 @@ public final class DianaBurrows implements ClientModInitializer {
 
     public static boolean muteExplosion(MinecraftClient client, PlaySoundS2CPacket packet) {
         return DianaContext.active() && client.player != null
-                && packet.getSound().value().getId().equals(SoundEvents.ENTITY_GENERIC_EXPLODE.value().getId())
+                && GameDataAccess.soundId(packet.getSound().value()).equals(GameDataAccess.soundId(SoundEvents.ENTITY_GENERIC_EXPLODE.value()))
                 && Math.abs(packet.getVolume() - 1F) < 0.01F
                 && Math.abs(packet.getPitch() - EXPLOSION_PITCH) < 0.005F
                 && ClientConfig.configuration().diana.dianaDisableDianaExplosionSounds;
@@ -199,7 +201,7 @@ public final class DianaBurrows implements ClientModInitializer {
 
     private Warp selectedWarp(MinecraftClient client, BurrowSettings settings, long now) {
         if (guess == null || now >= guessExpiresAt || world != client.world || !settings.dianaWarpHelper) return null;
-        return bestWarp(client.player.getPos(), Vec3d.ofCenter(guess), settings);
+        return bestWarp(EntityAccess.position(client.player), Vec3d.ofCenter(guess), settings);
     }
 
     static Warp bestWarp(Vec3d player, Vec3d destination, BurrowSettings settings) {
@@ -312,7 +314,7 @@ public final class DianaBurrows implements ClientModInitializer {
         Warp warp = selectedWarp(client, settings, Util.getMeasuringTimeMs());
         if (warp == null) return;
         String key = settings.warpKeybind == GLFW.GLFW_KEY_UNKNOWN ? "Unbound"
-                : InputUtil.fromKeyCode(settings.warpKeybind, -1).getLocalizedText().getString();
+                : InputUtil.Type.KEYSYM.createFromCode(settings.warpKeybind).getLocalizedText().getString();
         String text = "Warp to " + warp.name() + " (" + key + ")";
         var layout = new OverlayLayout(client.textRenderer.getWidth(text) + 1, client.textRenderer.fontHeight, settings.warpHelperScale, false);
         drawWarp(context, text, layout, layout.bounds(settings.warpHelperPos, context.getScaledWindowWidth(), context.getScaledWindowHeight()));

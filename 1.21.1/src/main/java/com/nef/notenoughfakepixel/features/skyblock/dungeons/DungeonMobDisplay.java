@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Dungeons;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
@@ -135,7 +136,7 @@ public final class DungeonMobDisplay implements ClientModInitializer {
 
     private Integer color(Entity entity) {
         Match match = matches.get(entity);
-        if (match == null || entity.getWorld() != world || !DungeonContext.active()
+        if (match == null || EntityAccess.world(entity) != world || !DungeonContext.active()
                 || !alive((LivingEntity) entity) || (match.label() != null && !match.label().isAlive())) return null;
         if (!(entity instanceof ArmorStandEntity) && entity.isInvisible()) return null;
 
@@ -161,7 +162,7 @@ public final class DungeonMobDisplay implements ClientModInitializer {
 
         var profile = head.get(DataComponentTypes.PROFILE);
         if (profile == null) return false;
-        for (var texture : profile.properties().get("textures")) {
+        for (var texture : EntityAccess.textures(profile)) {
             if (FEL_HEAD_TEXTURES.contains(texture.value())) return true;
         }
         return false;

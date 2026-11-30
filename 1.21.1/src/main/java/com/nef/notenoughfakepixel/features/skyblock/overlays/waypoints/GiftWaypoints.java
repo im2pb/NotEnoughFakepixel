@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -80,7 +81,7 @@ public final class GiftWaypoints implements ClientModInitializer {
     public static void recordInteraction(Entity entity) {
         var feature = INSTANCE;
         var client = MinecraftClient.getInstance();
-        if (!(entity instanceof ArmorStandEntity stand) || entity.getWorld() != client.world
+        if (!(entity instanceof ArmorStandEntity stand) || EntityAccess.world(entity) != client.world
                 || !feature.updateVisit(client.world) || feature.complete) return;
 
         if (feature.isGiftHead(stand.getEquippedStack(EquipmentSlot.HEAD))) {
@@ -141,7 +142,7 @@ public final class GiftWaypoints implements ClientModInitializer {
         var profile = head.get(DataComponentTypes.PROFILE);
         if (profile == null) return false;
 
-        for (var property : profile.properties().get("textures")) {
+        for (var property : EntityAccess.textures(profile)) {
             if (checkedTextures.computeIfAbsent(property.value(), GiftWaypoints::isGiftTexture)) return true;
         }
         return false;

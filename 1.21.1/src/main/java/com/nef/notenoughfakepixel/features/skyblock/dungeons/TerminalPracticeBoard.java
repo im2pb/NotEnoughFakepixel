@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -88,10 +89,10 @@ final class TerminalPracticeBoard {
                 int target = random.nextInt(COLORS.length);
                 for (int i = 0; i < order.size(); i++) {
                     int color = i < targets ? target : (target + 1 + random.nextInt(COLORS.length - 1)) % COLORS.length;
-                    var id = Identifier.ofVanilla(COLORS[color].getName() + "_wool");
+                    var id = Identifier.ofVanilla(GameDataAccess.dyeName(COLORS[color]) + "_wool");
                     stacks[slot(order.get(i))] = new ItemStack(Registries.ITEM.get(id));
                 }
-                yield new TerminalBoard.Puzzle(TerminalBoard.Type.COLOR, COLORS[target].getName());
+                yield new TerminalBoard.Puzzle(TerminalBoard.Type.COLOR, GameDataAccess.dyeName(COLORS[target]));
             }
         };
         hints = TerminalBoard.solve(puzzle, stacks);

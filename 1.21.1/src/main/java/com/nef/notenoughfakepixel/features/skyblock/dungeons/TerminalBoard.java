@@ -1,10 +1,10 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import com.nef.notenoughfakepixel.config.features.Dungeons.Terminals;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Formatting;
 
 import java.util.ArrayDeque;
@@ -32,7 +32,7 @@ final class TerminalBoard {
                 if (color.matches()) {
                     String target = color.group(1).toLowerCase(Locale.ROOT).strip().replace(' ', '_');
                     if (target.equals("silver")) target = "light_gray";
-                    if (DyeColor.byName(target, null) != null) yield new Puzzle(Type.COLOR, target);
+                    if (GameDataAccess.dyeByName(target) != null) yield new Puzzle(Type.COLOR, target);
                 }
                 yield null;
             }

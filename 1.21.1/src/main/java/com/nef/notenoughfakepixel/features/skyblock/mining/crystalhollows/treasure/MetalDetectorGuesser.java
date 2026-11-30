@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.treasure;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -87,7 +88,7 @@ public final class MetalDetectorGuesser implements ClientModInitializer {
         long now = Util.getMeasuringTimeMs();
         if (now < ignoreStaleUntil && distance == staleDistance) return;
 
-        Vec3d player = client.player.getPos();
+        Vec3d player = EntityAccess.position(client.player);
         lastDistance = distance;
         lastReadingAt = now;
         if (confirmed != null) {
@@ -131,7 +132,7 @@ public final class MetalDetectorGuesser implements ClientModInitializer {
             if (pos.equals(confirmed)) finishTreasure();
             return;
         }
-        var player = client.player.getPos();
+        var player = EntityAccess.position(client.player);
         if (confirmed == null && player.squaredDistanceTo(Vec3d.ofCenter(pos)) <= 25) {
             long now = Util.getMeasuringTimeMs();
             // The reveal can arrive before the action bar has delivered its first reading.

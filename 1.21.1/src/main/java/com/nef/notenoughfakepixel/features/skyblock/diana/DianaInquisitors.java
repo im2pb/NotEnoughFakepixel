@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.diana;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -73,7 +74,7 @@ public final class DianaInquisitors implements ClientModInitializer {
             if (OWN_DIG.matcher(line).matches() && (lastOwnDig == Long.MIN_VALUE || now - lastOwnDig > 2_000)) {
                 lastOwnDig = now;
                 BlockPos clicked = DianaBurrows.INSTANCE.recentDig(world, now);
-                pending = new Dig(clicked == null ? null : clicked.up(), client.player.getPos(),
+                pending = new Dig(clicked == null ? null : clicked.up(), EntityAccess.position(client.player),
                         SkyblockData.currentArea().displayName(), now + 3_000);
                 client.inGameHud.setTitleTicks(10, 40, 20);
                 client.inGameHud.setSubtitle(Text.empty());

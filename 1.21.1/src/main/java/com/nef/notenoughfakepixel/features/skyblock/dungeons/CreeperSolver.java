@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
@@ -56,7 +57,7 @@ public final class CreeperSolver implements ClientModInitializer {
         }
 
         var player = client.player;
-        var search = Box.of(player.getPos(), X_RANGE * 2, Y_RANGE * 2, Z_RANGE * 2);
+        var search = Box.of(EntityAccess.position(player), X_RANGE * 2, Y_RANGE * 2, Z_RANGE * 2);
         if (creeper != null && (!visible(creeper) || !search.intersects(creeper.getBoundingBox()))) reset();
         if (ticksUntilScan-- > 0) return;
         ticksUntilScan = 19;
@@ -67,7 +68,7 @@ public final class CreeperSolver implements ClientModInitializer {
             return;
         }
 
-        List<Pair> pairs = findPairs(client.world, creeper.getPos().add(0, 1, 0));
+        List<Pair> pairs = findPairs(client.world, EntityAccess.position(creeper).add(0, 1, 0));
         var nextMarkers = new ArrayList<WorldBoxRenderer.Marker>(pairs.size() * 2);
         for (int i = 0; i < pairs.size(); i++) {
             var pair = pairs.get(i);

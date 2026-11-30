@@ -41,7 +41,7 @@ final class DivanTreasureSolver {
         Vec3d center = seed.position();
         double radius = seed.distance() + CHANGE_SLACK;
         int minY = Math.max(world.getBottomY(), MathHelper.floor(center.y - radius));
-        int maxY = Math.min(world.getTopY() - 1, MathHelper.floor(center.y + radius));
+        int maxY = Math.min((world.getBottomY() + world.getHeight() - 1), MathHelper.floor(center.y + radius));
         int minChunkX = MathHelper.floor(center.x - radius) >> 4;
         int maxChunkX = MathHelper.floor(center.x + radius) >> 4;
         int minChunkZ = MathHelper.floor(center.z - radius) >> 4;

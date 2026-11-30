@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.EntityInterpolation;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.SkullTextures;
@@ -73,8 +75,7 @@ public final class MobVisibility {
     private static boolean nearFistTrail(ArmorStandEntity stand, Vec3d base) {
         // The server emits at the start of the movement tick, before sending the next stand position.
         return base.squaredDistanceTo(stand.getSyncedPos()) <= FIST_TRAIL_TOLERANCE_SQUARED
-                || base.squaredDistanceTo(stand.getLerpTargetX(), stand.getLerpTargetY(), stand.getLerpTargetZ())
-                    <= FIST_TRAIL_TOLERANCE_SQUARED;
+                || base.squaredDistanceTo(EntityInterpolation.target(stand)) <= FIST_TRAIL_TOLERANCE_SQUARED;
     }
 
     private static boolean flamingFist(ArmorStandEntity stand) {
@@ -86,7 +87,9 @@ public final class MobVisibility {
     }
 
     static boolean fistProfile(ProfileComponent profile) {
-        return profile.id().filter(FIST_SKIN_IDS::contains).isPresent() || profile.properties().get("textures").stream()
-                .anyMatch(property -> SkullTextures.matches(SkullTextures.skinUrl(property.value()), FIST_SKIN));
+        var id = EntityAccess.profileId(profile);
+        return (id != null && FIST_SKIN_IDS.contains(id))
+                || EntityAccess.textures(profile).stream()
+                        .anyMatch(property -> SkullTextures.matches(SkullTextures.skinUrl(property.value()), FIST_SKIN));
     }
 }

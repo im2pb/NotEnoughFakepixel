@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.env;
 
+import com.nef.notenoughfakepixel.platform.TextActions;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.nefrepo.NefRepo;
 import com.nef.notenoughfakepixel.nefrepo.NefRepo.Release;
@@ -13,7 +14,6 @@ import net.fabricmc.loader.api.SemanticVersion;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
@@ -123,7 +123,7 @@ public final class VersionChecker implements ClientModInitializer {
         String link = httpsLink(release.updateLink());
         if (link != null) {
             message.append(Text.literal(" [Fabric download]").formatted(Formatting.AQUA, Formatting.UNDERLINE)
-                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link))));
+                    .styled(style -> style.withClickEvent(TextActions.openUrl(link))));
         }
         return message;
     }

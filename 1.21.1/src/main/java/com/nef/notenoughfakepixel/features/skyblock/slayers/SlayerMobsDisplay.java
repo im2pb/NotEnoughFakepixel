@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.EntityInterpolation;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -93,12 +95,10 @@ public final class SlayerMobsDisplay implements ClientModInitializer {
         boolean miniboss = !slayer.boss();
         double radius = miniboss ? MINIBOSS_HORIZONTAL_DISTANCE : MAX_HORIZONTAL_DISTANCE;
         var bounds = nearNameplate(x, y, z, radius);
-        double targetX = label.getLerpTargetX();
-        double targetY = label.getLerpTargetY();
-        double targetZ = label.getLerpTargetZ();
+        var target = EntityInterpolation.target(label);
         if (miniboss) {
             // World queries use the rendered bounds even when the best match is at the tracked position.
-            bounds = bounds.union(nearNameplate(targetX, targetY, targetZ, radius)).expand(1.5, 1, 1.5);
+            bounds = bounds.union(nearNameplate(target.x, target.y, target.z, radius)).expand(1.5, 1, 1.5);
         }
         LivingEntity nearest = null;
         double bestScore = Double.POSITIVE_INFINITY;
@@ -106,9 +106,10 @@ public final class SlayerMobsDisplay implements ClientModInitializer {
             double score = nameplateScore(x - mob.getX(), y - mob.getBoundingBox().maxY, z - mob.getZ(), slayer, radius);
             if (miniboss) {
                 // The mob and its packet-only nameplate can interpolate from different positions.
-                double top = mob.getLerpTargetY() + (mob.getBoundingBox().maxY - mob.getY());
-                double trackedScore = nameplateScore(targetX - mob.getLerpTargetX(),
-                        targetY - top, targetZ - mob.getLerpTargetZ(), slayer, radius);
+                var mobTarget = EntityInterpolation.target(mob);
+                double top = mobTarget.y + (mob.getBoundingBox().maxY - mob.getY());
+                double trackedScore = nameplateScore(target.x - mobTarget.x, target.y - top, target.z - mobTarget.z,
+                        slayer, radius);
                 score = Math.min(score, trackedScore);
             }
             if (score < bestScore) {
@@ -152,7 +153,7 @@ public final class SlayerMobsDisplay implements ClientModInitializer {
         if (attunementColor != null) return attunementColor;
 
         Match match = matches.get(entity);
-        if (match == null || entity.getWorld() != world || !SkyblockData.isSkyblock()
+        if (match == null || EntityAccess.world(entity) != world || !SkyblockData.isSkyblock()
                 || !matchesMob((LivingEntity) entity, match.slayer())
                 || (match.label() != null && !match.label().isAlive())) return null;
 

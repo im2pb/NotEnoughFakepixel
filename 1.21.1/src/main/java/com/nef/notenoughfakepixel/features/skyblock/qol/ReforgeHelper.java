@@ -64,7 +64,7 @@ public final class ReforgeHelper implements ClientModInitializer {
         ScreenInput.allowKeyPress(menu, (screen, key, scanCode, modifiers) -> {
             if (!field.isFocused() || key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_TAB) return true;
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) screen.setFocused(null);
-            else field.keyPressed(key, scanCode, modifiers);
+            else ScreenInput.keyPressed(field, key, scanCode, modifiers);
             return false;
         });
         ScreenInput.beforeMouseClick(menu, (screen, mouseX, mouseY, button) -> {

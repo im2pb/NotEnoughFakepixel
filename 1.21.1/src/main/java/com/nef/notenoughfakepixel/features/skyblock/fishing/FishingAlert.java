@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.fishing;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Fishing;
@@ -80,9 +81,9 @@ public final class FishingAlert implements ClientModInitializer {
         if (Math.abs(bobber.getY() - position.y) > tolerance) return;
         double axis = Math.atan2(-packet.getOffsetZ(), packet.getOffsetX());
         var candidates = new ArrayList<FishingWakeTracker.Bobber>();
-        candidates.add(new FishingWakeTracker.Bobber(bobber.getId(), bobber.getPos()));
+        candidates.add(new FishingWakeTracker.Bobber(bobber.getId(), EntityAccess.position(bobber)));
         for (var other : otherBobbers(client.world, position, MAX_WAKE_DISTANCE, tolerance)) {
-            candidates.add(new FishingWakeTracker.Bobber(other.getId(), other.getPos()));
+            candidates.add(new FishingWakeTracker.Bobber(other.getId(), EntityAccess.position(other)));
         }
         if (!wakes.observe(position, axis, tolerance, candidates, bobber.getId(), now)) return;
 
@@ -111,7 +112,7 @@ public final class FishingAlert implements ClientModInitializer {
     private boolean updateBobber(MinecraftClient client, Fishing.FishingAlert settings, long now) {
         FishingBobberEntity hook = client.player == null ? null : client.player.fishHook;
         if (!settings.enabled || !SkyblockData.isSkyblock() || client.world == null || hook == null
-                || hook.isRemoved() || hook.getWorld() != client.world || hook.getHookedEntity() != null) {
+                || hook.isRemoved() || EntityAccess.world(hook) != client.world || hook.getHookedEntity() != null) {
             if (bobber != null) clear();
             return false;
         }
@@ -130,7 +131,7 @@ public final class FishingAlert implements ClientModInitializer {
 
     private void render(DrawContext context) {
         var client = MinecraftClient.getInstance();
-        if (bobber == null || bobber.isRemoved() || client.world != bobber.getWorld() || client.player == null
+        if (bobber == null || bobber.isRemoved() || client.world != EntityAccess.world(bobber) || client.player == null
                 || client.player.fishHook != bobber || !SkyblockData.isSkyblock() || client.options.hudHidden || bite.muted()) return;
         var settings = ClientConfig.configuration().fishing.alert;
         if (!settings.enabled) return;

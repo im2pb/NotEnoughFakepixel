@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ModSounds;
@@ -45,15 +47,15 @@ final class EtherwarpSounds {
 
     void positionChanged(PlayerEntity player, Vec3d before) {
         if (caster == null || caster != player || player != MinecraftClient.getInstance().player || !SkyblockData.isSkyblock()) return;
-        if (before.squaredDistanceTo(player.getPos()) < 1.0e-6) return;
+        if (before.squaredDistanceTo(EntityAccess.position(player)) < 1.0e-6) return;
 
         long now = Util.getMeasuringTimeMs();
         expireCasts(now);
         for (Iterator<Cast> iterator = casts.iterator(); iterator.hasNext(); ) {
-            if (!matchesLanding(iterator.next().destination(), player.getPos())) continue;
+            if (!matchesLanding(iterator.next().destination(), EntityAccess.position(player))) continue;
 
             iterator.remove();
-            landing = new Landing(player.getPos(), now + SOUND_WINDOW_MS);
+            landing = new Landing(EntityAccess.position(player), now + SOUND_WINDOW_MS);
             return;
         }
     }
@@ -65,7 +67,7 @@ final class EtherwarpSounds {
             landing = null;
             return false;
         }
-        if (!packet.getSound().value().getId().equals(SoundEvents.ENTITY_ENDERMAN_TELEPORT.getId())
+        if (!GameDataAccess.soundId(packet.getSound().value()).equals(GameDataAccess.soundId(SoundEvents.ENTITY_ENDERMAN_TELEPORT))
                 || Math.abs(packet.getVolume() - 1f) > 0.01f || Math.abs(packet.getPitch() - 1f) > 0.03f
                 || landing.position().squaredDistanceTo(packet.getX(), packet.getY(), packet.getZ()) > 2.25) return false;
 

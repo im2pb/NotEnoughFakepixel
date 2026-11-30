@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.position.OverlayLayout;
@@ -113,7 +114,7 @@ public final class TerminalTracker implements ClientModInitializer {
     private void render(DrawContext context) {
         var client = MinecraftClient.getInstance();
         if (finished || client.player == null || !DungeonContext.floorSeven() || client.options.hudHidden
-                || client.currentScreen instanceof OverlayPositionEditor || !GOLDOR_BOUNDS.contains(client.player.getPos())) return;
+                || client.currentScreen instanceof OverlayPositionEditor || !GOLDOR_BOUNDS.contains(EntityAccess.position(client.player))) return;
         var settings = ClientConfig.configuration().dungeons.terminals;
         if (!settings.dungeonsTerminalTracker) return;
 

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.serverdata;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.variables.Area;
 import com.nef.notenoughfakepixel.variables.Location;
 import com.nef.notenoughfakepixel.variables.Mayor;
@@ -33,7 +34,7 @@ record SkyblockTabList(
                 Team team = entry.getScoreboardTeam();
                 return team == null ? "" : team.getName();
             })
-            .thenComparing(entry -> entry.getProfile().getName(), String.CASE_INSENSITIVE_ORDER);
+            .thenComparing(entry -> EntityAccess.profileName(entry.getProfile()), String.CASE_INSENSITIVE_ORDER);
     private static final Pattern PEST_PLOT = Pattern.compile("(\\d+)(?:\\s*[xX]\\s*(\\d+))?");
     private static final Pattern SPEED = Pattern.compile("✦?\\s*([0-9,]+)(?:\\.[0-9]+)?");
 

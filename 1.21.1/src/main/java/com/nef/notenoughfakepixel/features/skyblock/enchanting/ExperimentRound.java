@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.enchanting;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import net.minecraft.block.StainedGlassBlock;
 import net.minecraft.block.StainedGlassPaneBlock;
 import net.minecraft.item.BlockItem;
@@ -270,7 +271,7 @@ final class ExperimentRound {
             String suffix = "_terracotta";
             if (!id.getNamespace().equals("minecraft") || !path.endsWith(suffix)) return OTHER;
 
-            DyeColor color = DyeColor.byName(path.substring(0, path.length() - suffix.length()), null);
+            DyeColor color = GameDataAccess.dyeByName(path.substring(0, path.length() - suffix.length()));
             return color == null ? OTHER : new Cell(Tile.TERRACOTTA, color, 0);
         }
 

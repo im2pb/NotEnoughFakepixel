@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
@@ -97,7 +98,7 @@ public final class DungeonSecrets implements ClientModInitializer {
 
     private static UUID profileId(ItemStack stack) {
         var profile = stack.get(DataComponentTypes.PROFILE);
-        return profile == null ? null : profile.id().orElse(null);
+        return profile == null ? null : EntityAccess.profileId(profile);
     }
 
     private Integer glow(Entity entity) {

@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -38,7 +40,7 @@ public final class AbilityEffects implements ClientModInitializer {
     public void onInitializeClient() {
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof FallingBlockEntity falling && falling.getBlockState().isOf(Blocks.GOLD_BLOCK)
-                    && matchesMidas(falling.getPos(), Util.getMeasuringTimeMs()) && midasEnabled()) {
+                    && matchesMidas(EntityAccess.position(falling), Util.getMeasuringTimeMs()) && midasEnabled()) {
                 HIDDEN_GOLD.add(falling);
             }
         });
@@ -69,10 +71,10 @@ public final class AbilityEffects implements ClientModInitializer {
                 }
             }
             case "JERRY_STAFF" -> {
-                if (settings.qolDisableJerryChineGunSounds) jerry = new RecentUse(player.getPos(), now + JERRY_WINDOW_MS);
+                if (settings.qolDisableJerryChineGunSounds) jerry = new RecentUse(EntityAccess.position(player), now + JERRY_WINDOW_MS);
             }
             case "ASPECT_OF_THE_END" -> {
-                if (settings.qolDisableAoteSounds) aspect = new RecentUse(player.getPos(), now + AOTE_WINDOW_MS);
+                if (settings.qolDisableAoteSounds) aspect = new RecentUse(EntityAccess.position(player), now + AOTE_WINDOW_MS);
             }
         }
     }
@@ -90,10 +92,10 @@ public final class AbilityEffects implements ClientModInitializer {
     public static boolean muteSound(MinecraftClient client, PlaySoundS2CPacket packet) {
         if ((midas == null && jerry == null && aspect == null) || client.player == null || !SkyblockData.isSkyblock()) return false;
 
-        var sound = packet.getSound().value().getId();
+        var sound = GameDataAccess.soundId(packet.getSound().value());
         var settings = ClientConfig.configuration().qol.soundTweaks;
         long now = Util.getMeasuringTimeMs();
-        if (settings.qolDisableMidaStaffAnimation && sound.equals(SoundEvents.BLOCK_GRASS_BREAK.getId())
+        if (settings.qolDisableMidaStaffAnimation && sound.equals(GameDataAccess.soundId(SoundEvents.BLOCK_GRASS_BREAK))
                 && volume(packet, 2F) && pitch(packet, 0.6F)) {
             Vec3d position = new Vec3d(packet.getX(), packet.getY(), packet.getZ());
             if (!matchesMidas(position, now)) return false;
@@ -104,20 +106,20 @@ public final class AbilityEffects implements ClientModInitializer {
         }
 
         if (settings.qolDisableJerryChineGunSounds && jerry != null && now <= jerry.expiresAt() && volume(packet, 1F)) {
-            if (sound.equals(SoundEvents.ENTITY_VILLAGER_TRADE.getId()) && pitch(packet, 2F)) {
+            if (sound.equals(GameDataAccess.soundId(SoundEvents.ENTITY_VILLAGER_TRADE)) && pitch(packet, 2F)) {
                 return distanceSquared(jerry.origin(), packet) <= 3 * 3;
             }
-            if (sound.equals(SoundEvents.ENTITY_VILLAGER_YES.getId()) && pitch(packet, 1F)) {
-                return distanceSquared(client.player.getPos(), packet) <= 5 * 5
+            if (sound.equals(GameDataAccess.soundId(SoundEvents.ENTITY_VILLAGER_YES)) && pitch(packet, 1F)) {
+                return distanceSquared(EntityAccess.position(client.player), packet) <= 5 * 5
                         || distanceSquared(jerry.origin(), packet) <= 5 * 5;
             }
         }
 
-        return settings.qolDisableAoteSounds && sound.equals(SoundEvents.ENTITY_ENDERMAN_TELEPORT.getId())
+        return settings.qolDisableAoteSounds && sound.equals(GameDataAccess.soundId(SoundEvents.ENTITY_ENDERMAN_TELEPORT))
                 && aspect != null && now <= aspect.expiresAt()
                 && volume(packet, 1F) && pitch(packet, 1F)
                 && (distanceSquared(aspect.origin(), packet) <= 3 * 3
-                    || distanceSquared(client.player.getPos(), packet) <= 3 * 3);
+                    || distanceSquared(EntityAccess.position(client.player), packet) <= 3 * 3);
     }
 
     private static boolean matchesMidas(Vec3d position, long now) {

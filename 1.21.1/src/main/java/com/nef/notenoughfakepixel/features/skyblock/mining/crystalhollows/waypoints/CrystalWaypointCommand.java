@@ -1,5 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints;
 
+import com.nef.notenoughfakepixel.platform.TextActions;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -7,7 +9,6 @@ import com.nef.notenoughfakepixel.env.registers.RegisterCommand;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -51,7 +52,7 @@ public final class CrystalWaypointCommand implements ClientCommandRegistrationCa
     }
 
     private int create(FabricClientCommandSource source, String name) {
-        var pos = source.getPlayer().getPos();
+        var pos = EntityAccess.position(source.getPlayer());
         var entry = CrystalWaypoint.create(name, pos.x, pos.y, pos.z, false);
         return reply(source, CrystalHollowsWaypoints.store().put(entry), "Waypoint saved.");
     }
@@ -90,7 +91,7 @@ public final class CrystalWaypointCommand implements ClientCommandRegistrationCa
 
     private static Text button(String label, String command, String id, Formatting formatting) {
         return Text.literal(label).formatted(formatting)
-                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/chw " + command + " " + id)));
+                .styled(style -> style.withClickEvent(TextActions.runCommand("/chw " + command + " " + id)));
     }
 
     private int copy(FabricClientCommandSource source, String id) {

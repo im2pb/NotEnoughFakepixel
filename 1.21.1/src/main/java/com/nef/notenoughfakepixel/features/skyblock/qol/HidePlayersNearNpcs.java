@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -35,7 +36,7 @@ public final class HidePlayersNearNpcs implements ClientModInitializer {
     }
 
     public boolean hidden(Entity entity) {
-        if (!(entity instanceof OtherClientPlayerEntity player) || player.getWorld() != world) return false;
+        if (!(entity instanceof OtherClientPlayerEntity player) || EntityAccess.world(player) != world) return false;
         Visibility state = visibility.get(player);
         return state != null && state.hidden() && enabled();
     }
@@ -90,7 +91,7 @@ public final class HidePlayersNearNpcs implements ClientModInitializer {
 
     private static boolean isNpc(OtherClientPlayerEntity player) {
         // Fakepixel spawns NPCs with random UUIDs and a yellow, bold GameProfile name.
-        return player.getUuid().version() == 4 && player.getGameProfile().getName().startsWith("§e§l");
+        return player.getUuid().version() == 4 && EntityAccess.profileName(player.getGameProfile()).startsWith("§e§l");
     }
 
     private static boolean enabled() {

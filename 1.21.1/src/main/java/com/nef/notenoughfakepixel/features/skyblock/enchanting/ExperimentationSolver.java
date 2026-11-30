@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.enchanting;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
@@ -12,14 +13,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Formatting;
 
 import java.util.List;
@@ -128,7 +127,7 @@ public final class ExperimentationSolver implements ClientModInitializer {
                 drawHint(context, x, y, upcomingColor);
             }
             if (clue.number() > 0) {
-                context.fill(RenderLayer.getGuiOverlay(), x + 2, y + 3, x + 14, y + 13, 0xC0000000);
+                GuiMatrix.fillOverlay(context, x + 2, y + 3, x + 14, y + 13, 0xC0000000);
                 context.drawCenteredTextWithShadow(client.textRenderer, Integer.toString(clue.number()),
                         x + 8, y + 4, 0xFFFFFF);
             }
@@ -138,7 +137,7 @@ public final class ExperimentationSolver implements ClientModInitializer {
     }
 
     private static int dyeColor(int id) {
-        return id > 0 && id <= 16 ? 0xFF000000 | DyeColor.byId(id - 1).getEntityColor() : 0;
+        return id > 0 && id <= 16 ? 0xFF000000 | GameDataAccess.dyeByIndex(id - 1).getEntityColor() : 0;
     }
 
     private static void drawHint(DrawContext context, int x, int y, int color) {

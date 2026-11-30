@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -98,7 +99,7 @@ public final class RelicWaypoints implements ClientModInitializer {
         String profile = profileKey(client);
         if (profile == null || client.world == null) return;
 
-        BlockPos position = nearestRelic(COORDINATES, client.player.getPos());
+        BlockPos position = nearestRelic(COORDINATES, EntityAccess.position(client.player));
         if (position == null) return;
 
         try {

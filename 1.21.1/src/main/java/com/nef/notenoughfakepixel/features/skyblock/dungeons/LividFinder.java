@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -72,7 +73,7 @@ public final class LividFinder implements ClientModInitializer {
                         stand -> stand.isAlive() && labelVariant(stand.getCustomName()) == variant)
                 .stream().findFirst().orElse(null);
         var candidates = client.world.getEntitiesByClass(OtherClientPlayerEntity.class, ARENA,
-                npc -> npc.isAlive() && !npc.isInvisible() && NPC_NAME.equals(npc.getGameProfile().getName()));
+                npc -> npc.isAlive() && !npc.isInvisible() && NPC_NAME.equals(EntityAccess.profileName(npc.getGameProfile())));
         OtherClientPlayerEntity nearby = null;
         boolean ambiguous = false;
         for (OtherClientPlayerEntity candidate : candidates) {
@@ -92,7 +93,7 @@ public final class LividFinder implements ClientModInitializer {
     }
 
     private Variant skinVariant(OtherClientPlayerEntity npc) {
-        for (var property : npc.getGameProfile().getProperties().get("textures")) {
+        for (var property : EntityAccess.textures(npc.getGameProfile())) {
             String value = property.value();
             if (!skins.containsKey(value)) skins.put(value, textureVariant(SkullTextures.skinUrl(value)));
             Variant match = skins.get(value);
@@ -104,7 +105,7 @@ public final class LividFinder implements ClientModInitializer {
     private static boolean isBelowLabel(OtherClientPlayerEntity npc, ArmorStandEntity stand) {
         double height = stand.getY() - npc.getY();
         return height >= 1.2 && height <= 3.0
-                && stand.getPos().subtract(npc.getPos()).horizontalLengthSquared() <= 0.75 * 0.75;
+                && EntityAccess.position(stand).subtract(EntityAccess.position(npc)).horizontalLengthSquared() <= 0.75 * 0.75;
     }
 
     private Integer glowColor(Entity entity) {
@@ -113,7 +114,7 @@ public final class LividFinder implements ClientModInitializer {
 
     public boolean hidesDecoyLabel(Entity entity) {
         if (!(entity instanceof ArmorStandEntity stand) || !stand.isInvisible() || !enabled()
-                || !ARENA.contains(stand.getPos()) || (!target(boss) && !target(label))) return false;
+                || !ARENA.contains(EntityAccess.position(stand)) || (!target(boss) && !target(label))) return false;
 
         Variant decoy = labelVariant(stand.getCustomName());
         return decoy != null && decoy != variant;
@@ -122,7 +123,7 @@ public final class LividFinder implements ClientModInitializer {
     private void renderTracer(WorldFrame context) {
         if (!enabled() || ClientConfig.configuration().dungeons.general.dungeonsLividFinderRender != 0) return;
         Entity entity = target(boss) ? boss : target(label) ? label : null;
-        if (entity == null || entity.getWorld() != context.world()) return;
+        if (entity == null || EntityAccess.world(entity) != context.world()) return;
 
         float delta = context.tickDelta();
         Vec3d end = entity.getLerpedPos(delta);

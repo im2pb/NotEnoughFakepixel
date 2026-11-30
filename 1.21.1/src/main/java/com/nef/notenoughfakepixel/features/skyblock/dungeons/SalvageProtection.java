@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.QualityOfLife.ItemSalvaging;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -113,11 +114,11 @@ public final class SalvageProtection {
         var data = stack.get(DataComponentTypes.CUSTOM_DATA);
         if (data == null) return false;
         var root = data.copyNbt();
-        return hasStarTags(root.getCompound("ExtraAttributes")) || hasStarTags(root);
+        return hasStarTags(GameDataAccess.compound(root, "ExtraAttributes")) || hasStarTags(root);
     }
 
     private static boolean hasStarTags(NbtCompound tag) {
-        return tag.getInt("stars") > 0 || tag.getInt("master_stars") > 0 || tag.getInt("upgrade_level") > 0;
+        return GameDataAccess.integer(tag, "stars") > 0 || GameDataAccess.integer(tag, "master_stars") > 0 || GameDataAccess.integer(tag, "upgrade_level") > 0;
     }
 
     private static Rarity rarity(ItemStack stack) {

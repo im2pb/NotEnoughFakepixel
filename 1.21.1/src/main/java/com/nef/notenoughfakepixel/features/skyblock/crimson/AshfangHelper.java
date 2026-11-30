@@ -1,5 +1,8 @@
 package com.nef.notenoughfakepixel.features.skyblock.crimson;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
+import com.nef.notenoughfakepixel.platform.EntityInterpolation;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -173,9 +176,10 @@ public final class AshfangHelper implements ClientModInitializer {
     }
 
     private static BlazeEntity minion(ClientWorld world, ArmorStandEntity label) {
-        double x = label.getLerpTargetX();
-        double y = label.getLerpTargetY();
-        double z = label.getLerpTargetZ();
+        var target = EntityInterpolation.target(label);
+        double x = target.x;
+        double y = target.y;
+        double z = target.z;
         var bounds = new Box(x - 2, y - 4, z - 2, x + 2, y + 1, z + 2);
         return world.getEntitiesByClass(BlazeEntity.class, bounds, blaze -> blaze.isAlive() && !blaze.isInvisible())
                 .stream().filter(blaze -> minionDistance(x, y, z, blaze) <= 2.25)
@@ -183,9 +187,10 @@ public final class AshfangHelper implements ClientModInitializer {
     }
 
     private static double minionDistance(double x, double y, double z, BlazeEntity mob) {
-        double dx = x - mob.getLerpTargetX();
-        double dz = z - mob.getLerpTargetZ();
-        double top = mob.getLerpTargetY() + mob.getHeight() + 0.25;
+        var target = EntityInterpolation.target(mob);
+        double dx = x - target.x;
+        double dz = z - target.z;
+        double top = target.y + mob.getHeight() + 0.25;
         double dy = y - top;
         return 4 * (dx * dx + dz * dz) + dy * dy;
     }
@@ -200,7 +205,7 @@ public final class AshfangHelper implements ClientModInitializer {
         if (!stack.isOf(Items.PLAYER_HEAD)) return Head.OTHER;
         var profile = stack.get(DataComponentTypes.PROFILE);
         if (profile != null) {
-            for (var property : profile.properties().get("textures")) {
+            for (var property : EntityAccess.textures(profile)) {
                 Head kind = textures.computeIfAbsent(property.value(), AshfangHelper::texture);
                 if (kind != Head.OTHER) return kind;
             }
@@ -230,7 +235,7 @@ public final class AshfangHelper implements ClientModInitializer {
 
     public static boolean muteSound(MinecraftClient client, PlaySoundS2CPacket packet) {
         return inArena(client) && ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangMuteSound
-                && packet.getSound().value().getId().equals(SoundEvents.ENTITY_BAT_HURT.getId())
+                && GameDataAccess.soundId(packet.getSound().value()).equals(GameDataAccess.soundId(SoundEvents.ENTITY_BAT_HURT))
                 && Math.abs(packet.getVolume() - 1f) < 0.001f && Math.abs(packet.getPitch() - 2f) < 0.001f
                 && client.player.squaredDistanceTo(packet.getX(), packet.getY(), packet.getZ()) < 4;
     }
@@ -256,7 +261,7 @@ public final class AshfangHelper implements ClientModInitializer {
 
     private Integer glowColor(Entity entity) {
         Integer color = highlights.get(entity);
-        return color != null && entity.getWorld() == world && entity.isAlive() && onCrimson()
+        return color != null && EntityAccess.world(entity) == world && entity.isAlive() && onCrimson()
                 && ClientConfig.configuration().crimson.ashfangSettings.crimsonAshfangHitboxes ? color : null;
     }
 

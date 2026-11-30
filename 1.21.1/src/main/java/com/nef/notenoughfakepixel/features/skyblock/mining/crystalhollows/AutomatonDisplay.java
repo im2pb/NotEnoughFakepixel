@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -78,7 +79,7 @@ public final class AutomatonDisplay implements ClientModInitializer {
     }
 
     private Integer glowColor(Entity entity) {
-        if (!(entity instanceof IronGolemEntity golem) || entity.getWorld() != world || !targets.contains(golem)
+        if (!(entity instanceof IronGolemEntity golem) || EntityAccess.world(entity) != world || !targets.contains(golem)
                 || !eligible(golem) || !active()) return null;
         return color.resolve(ClientConfig.configuration().mining.automatonOverlaySettings.automatonColor);
     }

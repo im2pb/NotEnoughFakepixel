@@ -3,9 +3,21 @@ package com.nef.notenoughfakepixel.platform;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.Window;
+
 
 public final class ScreenInput {
     private ScreenInput() {}
+
+    public static boolean keyDown(Window window, int key) {
+        return InputUtil.isKeyPressed(window.getHandle(), key);
+    }
+
+    public static void keyPressed(TextFieldWidget field, int key, int scanCode, int modifiers) {
+        field.keyPressed(key, scanCode, modifiers);
+    }
 
     public static void allowKeyPress(Screen screen, KeyFilter handler) {
         ScreenKeyboardEvents.allowKeyPress(screen).register(handler::handle);

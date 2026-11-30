@@ -1,13 +1,12 @@
 package com.nef.notenoughfakepixel.env;
 
+import com.nef.notenoughfakepixel.platform.TextActions;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -40,8 +39,7 @@ public final class PerformanceModNotice implements ClientModInitializer {
         return Text.literal("[NEF] ").formatted(Formatting.BLUE)
                 .append(Text.literal("Try Sodium for better performance on Fabric. ").formatted(Formatting.YELLOW))
                 .append(Text.literal("[Download Sodium]").formatted(Formatting.AQUA, Formatting.UNDERLINE)
-                        .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, SODIUM_URL))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                        Text.literal("Open Sodium downloads for Fabric 1.21.1")))));
+                        .styled(style -> style.withClickEvent(TextActions.openUrl(SODIUM_URL))
+                                .withHoverEvent(TextActions.showText(Text.literal("Open Sodium downloads for Fabric 1.21.1")))));
     }
 }

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.chocolate;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -79,7 +80,7 @@ public final class ChocolateEggWaypoints implements ClientModInitializer {
         var profile = head.get(DataComponentTypes.PROFILE);
         if (profile == null) return null;
 
-        for (var property : profile.properties().get("textures")) {
+        for (var property : EntityAccess.textures(profile)) {
             String value = property.value();
             if (!textures.containsKey(value)) textures.put(value, ChocolateEgg.fromTexture(value));
             ChocolateEgg egg = textures.get(value);

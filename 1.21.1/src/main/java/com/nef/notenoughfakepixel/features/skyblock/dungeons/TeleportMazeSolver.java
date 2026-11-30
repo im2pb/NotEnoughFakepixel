@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
@@ -58,9 +59,9 @@ public final class TeleportMazeSolver implements ClientModInitializer {
     }
 
     public void observeTeleport(PlayerEntity player, Vec3d before) {
-        Vec3d after = player.getPos();
+        Vec3d after = EntityAccess.position(player);
         if (!enabled() || !atPadLevel(before.y) || !atPadLevel(after.y) || before.squaredDistanceTo(after) < 4) return;
-        if (room == null) room = findRoom(player.getWorld(), BlockPos.ofFloored(before));
+        if (room == null) room = findRoom(EntityAccess.world(player), BlockPos.ofFloored(before));
         if (room == null) return;
 
         var from = nearestPad(room, before, 1.9);

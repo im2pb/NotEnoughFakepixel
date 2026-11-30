@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows;
 
+import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -13,7 +14,6 @@ import com.nef.notenoughfakepixel.platform.WorldFrame;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.particle.ParticleTypes;
@@ -119,7 +119,7 @@ public final class CrystalHollowsChests implements ClientModInitializer {
         var settings = ClientConfig.configuration().mining.crystalHollows;
         int clearKey = settings.chestTrackerClearKey;
         if (!settings.chestTracker || (clearKey >= 0 && client.currentScreen == null && client.isWindowFocused()
-                && InputUtil.isKeyPressed(client.getWindow().getHandle(), clearKey))) {
+                && ScreenInput.keyDown(client.getWindow(), clearKey))) {
             tracked.clear();
         } else {
             tracked.keySet().removeIf(pos -> client.world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)

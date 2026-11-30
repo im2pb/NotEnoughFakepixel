@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import net.fabricmc.api.ClientModInitializer;
@@ -41,7 +42,7 @@ public final class SpiritLeapAnnouncements implements ClientModInitializer {
                 || slotId < 0 || slotId >= handler.getInventory().size()) return;
 
         String name = SpiritLeapScreen.playerName(handler.getSlot(slotId).getStack());
-        if (name == null || name.equalsIgnoreCase(player.getGameProfile().getName())) return;
+        if (name == null || name.equalsIgnoreCase(EntityAccess.profileName(player.getGameProfile()))) return;
 
         long now = Util.getMeasuringTimeMs();
         if (current(client, now) && pending.syncId() == syncId) return;
@@ -56,10 +57,10 @@ public final class SpiritLeapAnnouncements implements ClientModInitializer {
         }
 
         var teammate = client.world.getPlayers().stream()
-                .filter(target -> pending.name().equalsIgnoreCase(target.getGameProfile().getName()))
+                .filter(target -> pending.name().equalsIgnoreCase(EntityAccess.profileName(target.getGameProfile())))
                 .findFirst().orElse(null);
-        var arrival = player.getPos();
-        if (!matchesArrival(before, arrival, teammate == null ? null : teammate.getPos())) return;
+        var arrival = EntityAccess.position(player);
+        if (!matchesArrival(before, arrival, teammate == null ? null : EntityAccess.position(teammate))) return;
 
         String name = pending.name();
         pending = null;

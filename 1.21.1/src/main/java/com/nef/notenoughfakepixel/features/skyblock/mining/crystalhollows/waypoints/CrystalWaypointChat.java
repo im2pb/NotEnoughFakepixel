@@ -1,7 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints;
 
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
+import com.nef.notenoughfakepixel.platform.TextActions;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -45,9 +44,8 @@ final class CrystalWaypointChat {
         String command = "/chw add " + shared.name() + " " + CrystalWaypoint.decimal(shared.x()) + " "
                 + CrystalWaypoint.decimal(shared.y()) + " " + CrystalWaypoint.decimal(shared.z());
         var button = Text.literal("[ADD]").formatted(Formatting.AQUA, Formatting.BOLD)
-                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                Text.literal("Add " + shared.name() + " as a temporary waypoint"))));
+                .styled(style -> style.withClickEvent(TextActions.runCommand(command))
+                        .withHoverEvent(TextActions.showText(Text.literal("Add " + shared.name() + " as a temporary waypoint"))));
         return Text.empty().append(displayed).append(" ").append(button);
     }
 

@@ -1,10 +1,10 @@
 package com.nef.notenoughfakepixel.features.skyblock.qol.itemdisplay;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -34,16 +34,16 @@ enum StackingEnchant {
 
     static Text tooltip(ItemStack stack, NbtCompound attributes) {
         if (stack.isOf(Items.ENCHANTED_BOOK)) return null;
-        int counter = attributes.getInt(COUNTER);
+        int counter = GameDataAccess.integer(attributes, COUNTER);
         if (counter < 0) return null;
 
-        var enchants = attributes.getCompound("enchantments");
+        var enchants = GameDataAccess.compound(attributes, "enchantments");
         for (StackingEnchant enchant : ENCHANTS) {
-            int level = enchants.getInt(enchant.name().toLowerCase(Locale.ROOT));
-            if (level == 0) level = enchants.getInt(enchant.name());
+            int level = GameDataAccess.integer(enchants, enchant.name().toLowerCase(Locale.ROOT));
+            if (level == 0) level = GameDataAccess.integer(enchants, enchant.name());
             if (level > 0) return enchant.progress(level, counter);
         }
-        if (!attributes.contains(COUNTER, NbtElement.NUMBER_TYPE)) return null;
+        if (!GameDataAccess.hasNumber(attributes, COUNTER)) return null;
 
         var lore = stack.get(DataComponentTypes.LORE);
         if (lore == null) return null;

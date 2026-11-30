@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.mining.crystalhollows.waypoints;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWaypoints.Waypoint;
@@ -67,7 +68,7 @@ public final class CrystalHollowsWaypoints implements ClientModInitializer {
 
         var keys = ClientConfig.configuration().mining.crystalHollowsMap;
         if (key == keys.chWaypointsGUI) openManager(client);
-        else if (key == keys.chNewWaypointGUI) client.setScreen(new CrystalWaypointScreen.Editor(null, null, client.player.getPos()));
+        else if (key == keys.chNewWaypointGUI) client.setScreen(new CrystalWaypointScreen.Editor(null, null, EntityAccess.position(client.player)));
         else return false;
         return true;
     }

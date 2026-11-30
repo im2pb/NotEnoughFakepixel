@@ -1,5 +1,8 @@
 package com.nef.notenoughfakepixel.features.skyblock.diana;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
+import com.nef.notenoughfakepixel.platform.EntityInterpolation;
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
@@ -128,10 +131,11 @@ public final class DianaMobs implements ClientModInitializer {
     }
 
     private static double labelCost(ArmorStandEntity label, LivingEntity mob, boolean tracked) {
-        double x = tracked ? label.getLerpTargetX() - mob.getLerpTargetX() : label.getX() - mob.getX();
-        double z = tracked ? label.getLerpTargetZ() - mob.getLerpTargetZ() : label.getZ() - mob.getZ();
-        double y = tracked ? label.getLerpTargetY() - mob.getLerpTargetY() : label.getY() - mob.getY();
-        y -= mob.getHeight() + 0.25;
+        var labelPos = tracked ? EntityInterpolation.target(label) : EntityAccess.position(label);
+        var mobPos = tracked ? EntityInterpolation.target(mob) : EntityAccess.position(mob);
+        double x = labelPos.x - mobPos.x;
+        double z = labelPos.z - mobPos.z;
+        double y = labelPos.y - mobPos.y - (mob.getHeight() + 0.25);
         return x * x + z * z > 1.25 * 1.25 || Math.abs(y) > 2.0 ? Double.POSITIVE_INFINITY : 4 * (x * x + z * z) + y * y;
     }
 
@@ -151,12 +155,12 @@ public final class DianaMobs implements ClientModInitializer {
     }
 
     private static boolean fakeProfile(OtherClientPlayerEntity npc) {
-        return npc.getGameProfile().getName().equals("\uE000") || inquisitorSkin(npc);
+        return EntityAccess.profileName(npc.getGameProfile()).equals("\uE000") || inquisitorSkin(npc);
     }
 
     private static boolean inquisitorSkin(OtherClientPlayerEntity npc) {
-        if (npc.getGameProfile().getName().matches("[A-Za-z0-9_]{1,16}")) return false;
-        return npc.getGameProfile().getProperties().get("textures").stream()
+        if (EntityAccess.profileName(npc.getGameProfile()).matches("[A-Za-z0-9_]{1,16}")) return false;
+        return EntityAccess.textures(npc.getGameProfile()).stream()
                 .anyMatch(property -> SkullTextures.matches(SkullTextures.skinUrl(property.value()), INQUISITOR_SKIN));
     }
 
@@ -190,7 +194,8 @@ public final class DianaMobs implements ClientModInitializer {
             if (!entry.getValue().kind().lynx() || !entry.getKey().isAlive()) continue;
             var lynx = entry.getKey();
             double distance = point.squaredDistanceTo(lynx.getX(), lynx.getY() + 1, lynx.getZ());
-            distance = Math.min(distance, point.squaredDistanceTo(lynx.getLerpTargetX(), lynx.getLerpTargetY() + 1, lynx.getLerpTargetZ()));
+            var target = EntityInterpolation.target(lynx);
+            distance = Math.min(distance, point.squaredDistanceTo(target.x, target.y + 1, target.z));
             if (distance < nearest) {
                 nearest = distance;
                 closest = lynx;
@@ -205,9 +210,9 @@ public final class DianaMobs implements ClientModInitializer {
     public void observeSound(MinecraftClient client, PlaySoundS2CPacket packet) {
         if (gaia.isEmpty() || world == null || world != client.world || !DianaContext.active()
                 || !ClientConfig.configuration().diana.mobSettings.dianaGaiaConstruct) return;
-        var sound = packet.getSound().value().getId();
-        boolean shield = sound.equals(SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR.getId()) && Math.abs(packet.getVolume() - 2) < 0.05F;
-        boolean hurt = sound.equals(SoundEvents.ENTITY_IRON_GOLEM_HURT.getId());
+        var sound = GameDataAccess.soundId(packet.getSound().value());
+        boolean shield = sound.equals(GameDataAccess.soundId(SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR)) && Math.abs(packet.getVolume() - 2) < 0.05F;
+        boolean hurt = sound.equals(GameDataAccess.soundId(SoundEvents.ENTITY_IRON_GOLEM_HURT));
         if (!shield && !hurt) return;
         Gaia closest = null;
         double nearest = 2.5 * 2.5;
@@ -227,7 +232,7 @@ public final class DianaMobs implements ClientModInitializer {
 
     private Integer color(Entity entity) {
         Reading reading = mobs.get(entity);
-        if (reading == null || entity.getWorld() != world || !DianaContext.active() || !entity.isAlive() || entity.isInvisible()) return null;
+        if (reading == null || EntityAccess.world(entity) != world || !DianaContext.active() || !entity.isAlive() || entity.isInvisible()) return null;
         var settings = ClientConfig.configuration().diana;
         return switch (reading.kind()) {
             case GAIA -> {

@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.TextActions;
 import com.nef.notenoughfakepixel.platform.ScreenInput;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
@@ -11,7 +12,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -80,8 +80,7 @@ public final class AutoOpenMaddox implements ClientModInitializer {
         if (!Formatting.strip(message.getString()).strip().startsWith("✆ ")) return false;
         return message.visit((style, content) -> {
             var click = style.getClickEvent();
-            if (click != null && click.getAction() == ClickEvent.Action.RUN_COMMAND
-                    && click.getValue().equals("/" + COMMAND)
+            if (TextActions.runsCommand(click, "/" + COMMAND)
                     && Formatting.strip(content).strip().equals("[OPEN MENU]")) {
                 return Optional.of(Boolean.TRUE);
             }

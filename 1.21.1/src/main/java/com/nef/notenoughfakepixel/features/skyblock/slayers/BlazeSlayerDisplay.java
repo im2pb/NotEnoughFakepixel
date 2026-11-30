@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.platform.GuiMatrix;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
@@ -120,7 +121,7 @@ public final class BlazeSlayerDisplay implements ClientModInitializer {
                 stand.getX() + 1.25, stand.getY() + 0.5, stand.getZ() + 1.25);
         return world.getEntitiesByClass(LivingEntity.class, bounds,
                         mob -> mob.getType() == label.kind().entityType && mob.isAlive() && !mob.isInvisible())
-                .stream().min(Comparator.comparingDouble(mob -> stand.getPos()
+                .stream().min(Comparator.comparingDouble(mob -> EntityAccess.position(stand)
                         .squaredDistanceTo(mob.getX(), mob.getBoundingBox().maxY + 0.25, mob.getZ()))).orElse(null);
     }
 
@@ -170,7 +171,7 @@ public final class BlazeSlayerDisplay implements ClientModInitializer {
 
     private Integer outlineOrFill(Entity entity, boolean outline) {
         var status = attunedMobs.get(entity);
-        if (status == null || entity.getWorld() != world || !entity.isAlive() || !active()) return null;
+        if (status == null || EntityAccess.world(entity) != world || !entity.isAlive() || !active()) return null;
         var settings = ClientConfig.configuration().slayer.blazeAttunementSettings;
         return (outline ? settings.slayerBlazeAttunementOutline : settings.slayerBlazeAttunementFill) ? status.color : null;
     }

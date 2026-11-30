@@ -1,5 +1,6 @@
 package com.nef.notenoughfakepixel.features.skyblock.slayers;
 
+import com.nef.notenoughfakepixel.platform.GameDataAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
@@ -52,7 +53,7 @@ public final class SlayerAlerts implements ClientModInitializer {
     }
 
     private static boolean spawnSound(PlaySoundS2CPacket packet) {
-        return packet.getSound().value().getId().equals(SoundEvents.ENTITY_GENERIC_EXPLODE.value().getId())
+        return GameDataAccess.soundId(packet.getSound().value()).equals(GameDataAccess.soundId(SoundEvents.ENTITY_GENERIC_EXPLODE.value()))
                 && Math.abs(packet.getVolume() - 0.6f) < 0.001f && Math.abs(packet.getPitch() - 9f / 7) < 0.001f;
     }
 
