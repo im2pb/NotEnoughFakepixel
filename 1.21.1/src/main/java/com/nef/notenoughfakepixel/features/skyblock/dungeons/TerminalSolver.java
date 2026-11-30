@@ -24,10 +24,11 @@ import java.util.BitSet;
 import java.util.List;
 
 import static com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalBoard.COLUMNS;
+import static com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalLayout.CELL;
 
 public final class TerminalSolver implements ClientModInitializer {
-    private static final int CELL = 20;
     private static final int TITLE_HEIGHT = 13;
+    private static final int PANEL_INSET = 3;
     private static final long CLICK_RESPONSE_MS = 1_000;
 
     @RegisterInstance
@@ -105,22 +106,23 @@ public final class TerminalSolver implements ClientModInitializer {
     public boolean renderCustom(MinecraftClient client, GenericContainerScreen menu, DrawContext context, int mouseX, int mouseY) {
         if (!custom(client, menu)) return false;
 
-        var layout = layout(menu);
+        var layout = layout(client, menu);
         var matrices = context.getMatrices();
         var font = client.textRenderer;
-        int hovered = layout.slotAt(mouseX, mouseY);
+        int hovered = layout.cellAt(mouseX, mouseY);
         var config = ClientConfig.configuration().dungeons.terminals;
         boolean solved = ready(client, menu);
         int next = solved ? nextColor.resolve(config.dungeonsCorrectColor) : 0;
         int upcoming = solved ? upcomingColor.resolve(config.dungeonsAlternativeColor) : 0;
         long now = Util.getMeasuringTimeMs();
         context.fill(0, 0, menu.width, menu.height, 0x90000000);
+        context.draw();
         matrices.push();
         try {
             matrices.translate(layout.left(), layout.top(), 0);
             matrices.scale(layout.scale(), layout.scale(), 1);
             int width = COLUMNS * CELL;
-            context.fill(-3, -TITLE_HEIGHT, width + 3, layout.rows() * CELL + 3, 0xEE17191D);
+            context.fill(-PANEL_INSET, -TITLE_HEIGHT, width + PANEL_INSET, layout.rows() * CELL + PANEL_INSET, 0xEE17191D);
             context.drawCenteredTextWithShadow(font, menu.getTitle(), width / 2, -10, 0xFFFFFFFF);
             for (int slot = 0; slot < stacks.length; slot++) {
                 int x = (slot % COLUMNS) * CELL + 2;
@@ -151,7 +153,7 @@ public final class TerminalSolver implements ClientModInitializer {
 
     public boolean customClick(MinecraftClient client, HandledScreen<?> menu, double mouseX, double mouseY, int button) {
         if (!custom(client, menu)) return false;
-        int slot = layout(screen).slotAt(mouseX, mouseY);
+        int slot = layout(client, screen).cellAt(mouseX, mouseY);
         long now = Util.getMeasuringTimeMs();
         if (boardSlot(slot) && visibleCell(slot, ready(client, menu)) && !waitingForSlot(slot, now)
                 && (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
@@ -257,23 +259,10 @@ public final class TerminalSolver implements ClientModInitializer {
         context.fill(layer, x + 15, y + 1, x + 16, y + 15, color);
     }
 
-    private static Layout layout(GenericContainerScreen menu) {
+    private static TerminalLayout layout(MinecraftClient client, GenericContainerScreen menu) {
         int rows = menu.getScreenHandler().getRows();
-        float setting = ClientConfig.configuration().dungeons.terminals.dungeonsTerminalsScale;
-        float requested = Float.isFinite(setting) ? Math.clamp(setting, 1.0F, 5.0F) : 1.0F;
-        float available = Math.min((menu.width - 10) / (float) (COLUMNS * CELL + 6),
-                (menu.height - 10) / (float) (rows * CELL + TITLE_HEIGHT + 3));
-        float scale = Math.max(0.25F, Math.min(requested, available));
-        return new Layout((menu.width - COLUMNS * CELL * scale) / 2,
-                (menu.height - (rows * CELL - TITLE_HEIGHT) * scale) / 2, scale, rows);
-    }
-
-    private record Layout(float left, float top, float scale, int rows) {
-        int slotAt(double mouseX, double mouseY) {
-            double x = (mouseX - left) / scale;
-            double y = (mouseY - top) / scale;
-            if (x < 0 || y < 0 || x >= COLUMNS * CELL || y >= rows * CELL) return -1;
-            return ((int) y / CELL) * COLUMNS + (int) x / CELL;
-        }
+        float scale = ClientConfig.configuration().dungeons.terminals.dungeonsTerminalsScale;
+        return TerminalLayout.fit(menu.width, menu.height, COLUMNS, rows, PANEL_INSET, TITLE_HEIGHT, PANEL_INSET,
+                scale, client.getWindow().getScaleFactor());
     }
 }

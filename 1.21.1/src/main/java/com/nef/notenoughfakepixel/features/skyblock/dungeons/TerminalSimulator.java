@@ -19,9 +19,12 @@ import org.lwjgl.glfw.GLFW;
 import java.util.Locale;
 import java.util.Random;
 
+import static com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalLayout.CELL;
+
 public final class TerminalSimulator extends Screen {
-    private static final int CELL = 20;
     private static final int TITLE_HEIGHT = 15;
+    private static final int BOTTOM_INSET = 4;
+    private static final int FOOTER_HEIGHT = 29;
     private static final int BUTTON_GAP = 6;
     private static final int BUTTON_HEIGHT = 20;
 
@@ -64,8 +67,13 @@ public final class TerminalSimulator extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xA0101217);
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.render(context, mouseX, mouseY, delta);
         if (board == null) {
             context.drawCenteredTextWithShadow(textRenderer, getTitle(), width / 2, height / 2 - 42, 0xFFFFFFFF);
             if (result != null) {
@@ -74,23 +82,22 @@ public final class TerminalSimulator extends Screen {
         } else {
             drawBoard(context, mouseX, mouseY);
         }
-        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawBoard(DrawContext context, int mouseX, int mouseY) {
-        var layout = layout();
+        int panelInset = panelInset();
+        var layout = layout(panelInset);
         var settings = ClientConfig.configuration().dungeons.terminals;
         int next = nextColor.resolve(settings.dungeonsCorrectColor);
         int upcoming = upcomingColor.resolve(settings.dungeonsAlternativeColor);
-        int hovered = layout.cellAt(mouseX, mouseY, board.columns(), board.rows());
+        int hovered = layout.cellAt(mouseX, mouseY);
         int boardWidth = board.columns() * CELL;
         var matrices = context.getMatrices();
         matrices.push();
         try {
             matrices.translate(layout.left(), layout.top(), 0);
             matrices.scale(layout.scale(), layout.scale(), 1);
-            int panelInset = Math.max(3, (textRenderer.getWidth(board.instruction()) - boardWidth + 1) / 2 + 4);
-            context.fill(-panelInset, -TITLE_HEIGHT, boardWidth + panelInset, board.rows() * CELL + 4, 0xF017191D);
+            context.fill(-panelInset, -TITLE_HEIGHT, boardWidth + panelInset, board.rows() * CELL + BOTTOM_INSET, 0xF017191D);
             context.drawCenteredTextWithShadow(textRenderer, board.instruction(), boardWidth / 2, -11, 0xFFFFFFFF);
             for (int cell = 0; cell < board.columns() * board.rows(); cell++) {
                 int x = cell % board.columns() * CELL + 2;
@@ -119,7 +126,7 @@ public final class TerminalSimulator extends Screen {
         if (board == null || (button != GLFW.GLFW_MOUSE_BUTTON_LEFT && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT
                 && button != GLFW.GLFW_MOUSE_BUTTON_MIDDLE)) return false;
 
-        int cell = layout().cellAt(mouseX, mouseY, board.columns(), board.rows());
+        int cell = layout(panelInset()).cellAt(mouseX, mouseY);
         if (cell < 0) return false;
         if (board.click(cell)) {
             playClick();
@@ -156,16 +163,15 @@ public final class TerminalSimulator extends Screen {
         clearAndInit();
     }
 
-    private Layout layout() {
+    private int panelInset() {
         int boardWidth = board.columns() * CELL;
-        int boardHeight = board.rows() * CELL;
-        float configured = ClientConfig.configuration().dungeons.terminals.dungeonsTerminalsScale;
-        float requested = Float.isFinite(configured) ? Math.clamp(configured, 1f, 5f) : 1f;
-        int panelWidth = Math.max(boardWidth + 6, textRenderer.getWidth(board.instruction()) + 9);
-        int panelHeight = boardHeight + TITLE_HEIGHT + 4;
-        float available = Math.min((width - 10f) / panelWidth, (height - 35f) / panelHeight);
-        float scale = Math.max(0.25f, Math.min(available, requested));
-        return new Layout((width - boardWidth * scale) / 2, (height - 29f - panelHeight * scale) / 2 + TITLE_HEIGHT * scale, scale);
+        return Math.max(3, (textRenderer.getWidth(board.instruction()) - boardWidth + 1) / 2 + 4);
+    }
+
+    private TerminalLayout layout(int panelInset) {
+        float scale = ClientConfig.configuration().dungeons.terminals.dungeonsTerminalsScale;
+        return TerminalLayout.fit(width, height - FOOTER_HEIGHT, board.columns(), board.rows(), panelInset, TITLE_HEIGHT,
+                BOTTOM_INSET, scale, client.getWindow().getScaleFactor());
     }
 
     private void playClick() {
@@ -180,15 +186,6 @@ public final class TerminalSimulator extends Screen {
         @Override
         public void playDownSound(SoundManager soundManager) {
             playClick();
-        }
-    }
-
-    private record Layout(float left, float top, float scale) {
-        int cellAt(double mouseX, double mouseY, int columns, int rows) {
-            double x = (mouseX - left) / scale;
-            double y = (mouseY - top) / scale;
-            if (x < 0 || y < 0 || x >= columns * CELL || y >= rows * CELL) return -1;
-            return ((int) y / CELL) * columns + (int) x / CELL;
         }
     }
 }
