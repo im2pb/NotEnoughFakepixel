@@ -17,6 +17,9 @@ jobs:
           - minecraft: '1.21.1'
             java: '21'
             artifact: mod-jar-1.21.1
+          - minecraft: '1.21.10'
+            java: '21'
+            artifact: mod-jar-1.21.10
     steps:
       - name: Checkout source
         uses: actions/checkout@v4.1.1
