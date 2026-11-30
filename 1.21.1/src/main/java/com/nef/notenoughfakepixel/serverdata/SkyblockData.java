@@ -29,6 +29,7 @@ public final class SkyblockData {
     @Getter private static int nextLevelXp;
     @Getter private static int xpToNextLevel;
     @Getter private static int sessionBosses;
+    @Getter private static int timedBosses;
     @Getter private static float rngesusMeter;
     @Getter private static double totalSeconds;
 
@@ -88,6 +89,7 @@ public final class SkyblockData {
     public static void resetSlayerData() {
         updateSlayerProgress(0, 0, 0);
         sessionBosses = 0;
+        timedBosses = 0;
         rngesusMeter = 0;
         totalSeconds = 0;
     }
@@ -121,7 +123,16 @@ public final class SkyblockData {
 
     static void recordSlayerCompletion(double elapsedSeconds) {
         sessionBosses++;
-        totalSeconds += elapsedSeconds;
+        if (elapsedSeconds > 0) {
+            timedBosses++;
+            totalSeconds += elapsedSeconds;
+        }
+    }
+
+    static void recordSlayerLevelUp(int level) {
+        if (currentSlayer != Slayer.NONE && level > slayerLevel && level <= currentSlayer.maxLevel()) {
+            updateSlayerProgress(level, 0, 0);
+        }
     }
 
     static void updateSlayerProgress(int level, int remainingXp) {

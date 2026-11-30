@@ -11,6 +11,7 @@ import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.WaypointR
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.utils.SkyblockItemData;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -155,7 +156,7 @@ public final class DianaBurrows implements ClientModInitializer {
         if (confirmed == null) return;
         Burrow previous = burrows.put(pos, new Burrow(confirmed, now));
         if (previous == null && config.diana.dianaWaypointSounds) {
-            client.player.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.6F, confirmed == Kind.TREASURE ? 0.5F : 2F);
+            ModSounds.playAtPlayer(client, SoundEvents.ENTITY_ITEM_PICKUP, 0.6F, confirmed == Kind.TREASURE ? 0.5F : 2F);
         }
     }
 

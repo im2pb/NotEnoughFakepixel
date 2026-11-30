@@ -5,6 +5,7 @@ import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.Logger;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
@@ -325,7 +326,7 @@ public final class SlotLocking implements ClientModInitializer {
     private static void playSound(MinecraftClient client, com.nef.notenoughfakepixel.config.features.SlotLocking settings, boolean locked) {
         float volume = Math.clamp(settings.slotLockSoundVol / 100.0F, 0, 1);
         if (settings.slotLockSound && volume > 0) {
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
                     locked ? 0.943F : 0.1F, volume));
         }
     }

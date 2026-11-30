@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -58,8 +59,7 @@ public final class DungeonTracers implements ClientModInitializer {
     private void onMessage(Text message, boolean overlay) {
         if (overlay || !DungeonContext.active() || !ClientConfig.configuration().dungeons.general.dungeonsSpiritBow
                 || !Formatting.strip(message.getString()).strip().equals("A Spirit Bear has appeared!")) return;
-        var player = MinecraftClient.getInstance().player;
-        if (player != null) player.playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0F, 1.0F);
+        ModSounds.playAtPlayer(MinecraftClient.getInstance(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0F, 1.0F);
     }
 
     private void render(WorldRenderContext context) {

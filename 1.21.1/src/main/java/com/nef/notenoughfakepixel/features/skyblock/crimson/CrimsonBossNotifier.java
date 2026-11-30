@@ -4,6 +4,7 @@ import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Crimson.BossNotifiers;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
@@ -86,14 +87,14 @@ public final class CrimsonBossNotifier implements ClientModInitializer {
     private static void announceCountdown(MinecraftClient client, Boss boss, Notice notice) {
         client.inGameHud.getChatHud().addMessage(Text.literal("[NEF] " + boss.displayName + " may respawn in "
                 + notice.text + ".").formatted(Formatting.YELLOW));
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1f));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1f));
     }
 
     private static void announceTitle(MinecraftClient client, Title title) {
         client.inGameHud.setTitleTicks(2, 25, 2);
         client.inGameHud.setSubtitle(Text.empty());
         client.inGameHud.setTitle(Text.literal(title.boss().displayName + " " + title.notice().text).formatted(Formatting.GOLD));
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_SPAWN, 1f));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_SPAWN, 1f));
     }
 
     private boolean syncContext(MinecraftClient client) {

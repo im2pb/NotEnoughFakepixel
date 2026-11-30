@@ -5,6 +5,7 @@ import com.nef.notenoughfakepixel.config.features.Fishing;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.mixin.FishingBobberAccessor;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
@@ -196,7 +197,7 @@ public final class FishingAlert implements ClientModInitializer {
     }
 
     private static void playPling(MinecraftClient client, float pitch, float volume) {
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), pitch, volume));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), pitch, volume));
     }
 
     private void clear() {

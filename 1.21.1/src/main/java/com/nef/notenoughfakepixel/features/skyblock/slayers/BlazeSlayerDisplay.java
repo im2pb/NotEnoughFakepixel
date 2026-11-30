@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.features.skyblock.slayers;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
@@ -179,7 +180,7 @@ public final class BlazeSlayerDisplay implements ClientModInitializer {
         pillar = nearest;
         pillarTitle = nearest == null ? null : nearest.getCustomName();
         if (pillar != null && now - lastPillarSound >= seconds * 150L) {
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1f));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1f));
             lastPillarSound = now;
         }
     }

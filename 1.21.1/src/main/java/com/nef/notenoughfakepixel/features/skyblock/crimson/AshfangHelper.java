@@ -10,6 +10,7 @@ import com.nef.notenoughfakepixel.utils.EntityGlow;
 import com.nef.notenoughfakepixel.utils.SkullTextures;
 import com.nef.notenoughfakepixel.utils.SkyblockItemData;
 import com.nef.notenoughfakepixel.variables.Area;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -161,7 +162,7 @@ public final class AshfangHelper implements ClientModInitializer {
         var settings = ClientConfig.configuration();
         if (settings.crimson.ashfangSettings.crimsonGravityOrbWaypoint && settings.waypoints.generalWaypointToggle
                 && nearbyOrbs.stream().anyMatch(orb -> !orbs.contains(orb))) {
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_ITEM_PICKUP, 1.5f));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_ITEM_PICKUP, 1.5f));
         }
         if (boss != null && closest != null && boss.label() == closest.label()
                 && closest.health().current() < boss.health().current()) playHit(client);
@@ -240,7 +241,7 @@ public final class AshfangHelper implements ClientModInitializer {
         long now = Util.getMeasuringTimeMs();
         if (lastHitSound >= 0 && now - lastHitSound < 250) return;
         lastHitSound = now;
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_HURT, 0.7f, 0.7f));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_WITHER_HURT, 0.7f, 0.7f));
     }
 
     void markDefeated(MinecraftClient client) {

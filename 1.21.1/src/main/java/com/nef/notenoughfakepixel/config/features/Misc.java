@@ -1,7 +1,9 @@
 package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSimulator;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
@@ -32,9 +34,13 @@ public class Misc {
     public boolean qolAlwaysSprint = true;
 
     @Expose
-    @ConfigOption(name = "Sounds", desc = "Enable or disable sounds")
+    @ConfigOption(name = "Mod Sounds", desc = "Play notification and feedback sounds added by NotEnoughFakepixel")
     @ConfigEditorBoolean
     public boolean enableSounds = true;
+
+    @ConfigOption(name = "Terminal Simulator", desc = "Practice four Dungeon terminals locally")
+    @ConfigEditorButton(buttonText = "Open")
+    public transient Runnable termSim = TerminalSimulator::openFromConfig;
 
 }
 

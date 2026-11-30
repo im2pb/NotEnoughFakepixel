@@ -3,13 +3,14 @@ package com.nef.notenoughfakepixel.config.features;
 import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerHealthDisplay;
+import com.nef.notenoughfakepixel.features.skyblock.slayers.SlayerOverlay;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 
 public class Slayer {
 
     // Top-Level Options
     @Expose
-    @ConfigOption(name = "Faster Maddox Calling", desc = "Method for faster Maddox calling")
+    @ConfigOption(name = "Faster Maddox Calling", desc = "Open the Batphone menu automatically or with a click in chat after Maddox answers")
     @ConfigEditorDropdown(values = {"Auto Open", "Semi Auto", "Disabled"})
     public int slayerMaddoxCalling = 1;
 
@@ -39,6 +40,10 @@ public class Slayer {
             @ConfigOption(name = "Slayer Overlay", desc = "Enable/Disable slayers overlay")
             @ConfigEditorBoolean
             public boolean slayerOverlay = true;
+
+            @ConfigOption(name = "Position", desc = "Edit the slayer progress overlay position")
+            @ConfigEditorButton(buttonText = "Edit")
+            public transient Runnable editSlayerOverlayPos = SlayerOverlay::editPosition;
 
             @Expose
             @ConfigOption(name = "Hide on Tab", desc = "Hide the slayer overlay when the tab list is open")

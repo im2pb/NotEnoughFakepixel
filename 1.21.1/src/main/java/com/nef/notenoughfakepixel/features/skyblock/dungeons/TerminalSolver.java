@@ -242,7 +242,7 @@ public final class TerminalSolver implements ClientModInitializer {
         return Formatting.strip(menu.getTitle().getString()).strip();
     }
 
-    private static void drawHint(DrawContext context, TerminalBoard.Hint hint, int x, int y, int next, int upcoming) {
+    static void drawHint(DrawContext context, TerminalBoard.Hint hint, int x, int y, int next, int upcoming) {
         int color = switch (hint) {
             case NEXT -> next;
             case UPCOMING -> upcoming;

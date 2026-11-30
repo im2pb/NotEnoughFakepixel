@@ -29,9 +29,9 @@ public final class SkyblockDataTracker implements ClientModInitializer {
     private static final int TAB_INTERVAL = 20;
     private static final String PROFILE_PREFIX = "You are playing on profile:";
     private static final Pattern MAYOR_ELECTED = Pattern.compile("^([A-Za-z]{1,24}) is elected Mayor for the year, gg!$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern SLAYER_LEVEL = Pattern.compile("\\bSlayer LVL\\s+(\\d+)(?=\\s|-|$)");
+    private static final Pattern SLAYER_LEVEL = Pattern.compile("\\bSlayer LVL\\s+(\\d+)(?=[\\s!-]|$)");
     private static final Pattern SLAYER_XP = Pattern.compile("\\bNext LVL in\\s+([0-9,]+)(?=\\s|$)");
-    private static final Pattern RNG_METER = Pattern.compile("\\bRNGesus Meter:\\s*(\\d+(?:\\.\\d+)?)(?=\\s*%|$)");
+    private static final Pattern RNG_METER = Pattern.compile("^RNGesus Meter:.*?(\\d+(?:\\.\\d+)?)\\s*%$");
 
     private ClientWorld world;
     private int ticksUntilTab;
@@ -42,6 +42,7 @@ public final class SkyblockDataTracker implements ClientModInitializer {
     private NbtComponent lastHeldItemData;
     private SlayerPhase slayerPhase = SlayerPhase.NONE;
     private Long bossStartedAt;
+    private double bossElapsedSeconds;
     private boolean questResolved;
 
     @Override
@@ -164,6 +165,8 @@ public final class SkyblockDataTracker implements ClientModInitializer {
             } else if (phase == SlayerPhase.BOSS) {
                 if (questResolved) startQuest();
                 if (bossStartedAt == null) bossStartedAt = System.nanoTime();
+            } else if (phase == SlayerPhase.SLAIN) {
+                stopBossTimer();
             } else if (phase == SlayerPhase.FAILED) {
                 finishQuest(false);
             }
@@ -183,33 +186,47 @@ public final class SkyblockDataTracker implements ClientModInitializer {
             finishQuest(true);
         } else if (message.contains("SLAYER QUEST FAILED!")) {
             finishQuest(false);
+        } else if (message.equals("NICE! SLAYER BOSS SLAIN!")) {
+            stopBossTimer();
         }
 
         if (SkyblockData.currentSlayer() == Slayer.NONE) return;
         Matcher meter = RNG_METER.matcher(message);
-        if (meter.find()) SkyblockData.recordRngesusMeter(Float.parseFloat(meter.group(1)));
+        if (meter.matches()) SkyblockData.recordRngesusMeter(Float.parseFloat(meter.group(1)));
         Matcher levelMatch = SLAYER_LEVEL.matcher(message);
         if (!levelMatch.find()) return;
 
         int level = SkyblockText.parseNonnegativeInt(levelMatch.group(1));
         Matcher xpMatch = SLAYER_XP.matcher(message);
         int xpRemaining = xpMatch.find() ? SkyblockText.parseNonnegativeInt(xpMatch.group(1)) : -1;
-        SkyblockData.updateSlayerProgress(level, xpRemaining);
+        if (message.startsWith("LVL UP!")) {
+            SkyblockData.recordSlayerLevelUp(level);
+        } else {
+            SkyblockData.updateSlayerProgress(level, xpRemaining);
+        }
     }
 
     private void startQuest() {
         bossStartedAt = null;
+        bossElapsedSeconds = 0;
         questResolved = false;
+    }
+
+    private void stopBossTimer() {
+        if (bossStartedAt == null) return;
+        bossElapsedSeconds = (System.nanoTime() - bossStartedAt) / 1_000_000_000.0;
+        bossStartedAt = null;
     }
 
     private void finishQuest(boolean success) {
         if (questResolved) return;
         if (success) {
-            double seconds = bossStartedAt == null ? 0 : (System.nanoTime() - bossStartedAt) / 1_000_000_000.0;
-            SkyblockData.recordSlayerCompletion(seconds);
-            if (bossStartedAt != null) SlayerAlerts.completed(seconds);
+            stopBossTimer();
+            SkyblockData.recordSlayerCompletion(bossElapsedSeconds);
+            if (bossElapsedSeconds > 0) SlayerAlerts.completed(bossElapsedSeconds);
         }
         bossStartedAt = null;
+        bossElapsedSeconds = 0;
         questResolved = true;
         SkyblockData.updateSlayerActivity(false, false);
     }
@@ -238,12 +255,14 @@ public final class SkyblockDataTracker implements ClientModInitializer {
         lastTabProfile = null;
         lastSidebar = null;
         lastHeldItemData = null;
-        resetQuest();
+        bossStartedAt = null;
+        slayerPhase = SlayerPhase.NONE;
     }
 
     private void resetConnection() {
         world = null;
         SkyblockData.clearConnectionData();
+        resetQuest();
         resetWorld();
     }
 }

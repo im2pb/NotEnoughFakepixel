@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -40,7 +41,7 @@ public final class DungeonAlerts implements ClientModInitializer {
         client.inGameHud.setTitleTicks(2, 36, 2);
         client.inGameHud.setSubtitle(Text.empty());
         client.inGameHud.setTitle(Text.literal("BLOOD READY!").formatted(Formatting.RED));
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1.0F));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1.0F));
     }
 
     private static void closeSecretChest(MinecraftClient client) {

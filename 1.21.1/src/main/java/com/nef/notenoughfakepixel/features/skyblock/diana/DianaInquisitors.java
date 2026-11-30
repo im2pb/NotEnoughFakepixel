@@ -6,6 +6,7 @@ import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWay
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.WaypointRenderer;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -78,11 +79,11 @@ public final class DianaInquisitors implements ClientModInitializer {
                 client.inGameHud.setTitleTicks(10, 40, 20);
                 client.inGameHud.setSubtitle(Text.empty());
                 client.inGameHud.setTitle(Text.literal("Inquisitor Detected!").formatted(Formatting.GOLD));
-                client.player.playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.0F, 0.8F);
+                ModSounds.playAtPlayer(client, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.0F, 0.8F);
             } else {
                 Report report = parseReport(line);
                 if (report != null && remember(report, now)) {
-                    client.player.playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.0F, 0.8F);
+                    ModSounds.playAtPlayer(client, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.0F, 0.8F);
                 }
             }
         }

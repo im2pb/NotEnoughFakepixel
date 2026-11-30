@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.utils.AtomicFiles;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -140,7 +141,7 @@ public final class Alerts implements ClientModInitializer {
 
             displayed = AlertText.colorize(matched);
             expiresAt = Util.getMeasuringTimeMs() + DISPLAY_TIME_MS;
-            client.player.playSound(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 2.0F, 2.0F);
+            ModSounds.playAtPlayer(client, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 2.0F, 2.0F);
             return;
         }
     }

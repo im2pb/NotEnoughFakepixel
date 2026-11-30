@@ -1,6 +1,7 @@
 package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
 import com.nef.notenoughfakepixel.config.features.Dungeons.ScoreAndSecrets;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -19,7 +20,7 @@ final class DungeonScoreReminder {
         if (score.total() >= 300) {
             if (settings.dungeonsSPlusNotifier && !shown) {
                 shown = true;
-                client.player.playSound(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 2.0F, 2.0F);
+                ModSounds.playAtPlayer(client, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 2.0F, 2.0F);
                 client.inGameHud.setTitleTicks(0, 40, 0);
                 client.inGameHud.setSubtitle(Text.empty());
                 client.inGameHud.setTitle(Text.literal(DEFAULT_MESSAGE).formatted(Formatting.RED));

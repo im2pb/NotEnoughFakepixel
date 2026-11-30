@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (97.7%)](https://progress-bar.xyz/97/?scale=100&width=350&progress_color=338b33) `212/217 features`
+![1.21 port progress (100.0%)](https://progress-bar.xyz/100/?scale=100&width=350&progress_color=338b33) `216/216 features`
 
 <!-- port-progress:end -->
 
@@ -283,8 +283,8 @@ See the [LICENSE](LICENSE) file for details.
 | Slayer boss time | X | X |
 | Blaze pillar title | X | X |
 | Blaze attunements | X | X |
-| Faster Maddox calling | X |  |
-| Slayer progress overlay | X |  |
+| Faster Maddox calling | X | X |
+| Slayer progress overlay | X | X |
 | Slayer miniboss hitboxes | X | X |
 | Slayer boss hitboxes and outlines | X | X |
 | Voidgloom beacon tracer | X | X |
@@ -314,7 +314,6 @@ See the [LICENSE](LICENSE) file for details.
 | Feature | 1.8.9 | 1.21 |
 | --- | --- | --- |
 | Equipment overlay | X | X |
-| Storage overlay | X |  |
 | Custom health, mana, XP, speed, and defense bars | X | X |
 | Hide the vanilla action bar and HUD icons | X | X |
 
@@ -339,8 +338,8 @@ See the [LICENSE](LICENSE) file for details.
 | Always sprint | X | X |
 | Copy chat message | X | X |
 | Scrollable tooltips | X | X |
-| Terminal simulator (`/termsim`) | X |  |
-| Mod sounds toggle | X |  |
+| Terminal simulator (`/termsim`) | X | X |
+| Mod sounds toggle | X | X |
 
 ### 1.21 Specific features
 

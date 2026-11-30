@@ -4,6 +4,7 @@ import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.QualityOfLife.ItemSalvaging;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.Logger;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -51,7 +52,7 @@ public final class SalvageProtection {
 
             String name = Formatting.strip(stack.getName().getString());
             Logger.feedbackError("Salvage blocked for " + name + " (" + reason + "). Remove it from the salvage slots to continue.");
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_VILLAGER_NO, 1.0F));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_VILLAGER_NO, 1.0F));
             return true;
         }
         return false;

@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -70,7 +71,7 @@ public final class ThreeWeirdos implements ClientModInitializer {
             client.inGameHud.getChatHud().addMessage(Text.literal("[Riddle Solver] ").formatted(Formatting.GREEN)
                     .append(Text.literal(name).formatted(Formatting.RED))
                     .append(Text.literal(" has the blessing!").formatted(Formatting.WHITE)));
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1.0F));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1.0F));
             updateChest(client);
         }
         return false;

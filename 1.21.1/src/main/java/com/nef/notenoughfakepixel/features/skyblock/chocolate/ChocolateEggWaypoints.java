@@ -6,6 +6,7 @@ import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.IslandWay
 import com.nef.notenoughfakepixel.features.skyblock.overlays.waypoints.WaypointRenderer;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -68,7 +69,7 @@ public final class ChocolateEggWaypoints implements ClientModInitializer {
             if (egg == null || collected.contains(egg)) continue;
 
             eggs.put(egg, new Waypoint(egg.label(), stand.getX(), stand.getY() + EGG_HEIGHT_OFFSET, stand.getZ()));
-            if (discovered.add(egg)) client.player.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 1.0F, 2.0F);
+            if (discovered.add(egg)) ModSounds.playAtPlayer(client, SoundEvents.ENTITY_ITEM_PICKUP, 1.0F, 2.0F);
         }
         visibleEggs = List.copyOf(eggs.values());
     }

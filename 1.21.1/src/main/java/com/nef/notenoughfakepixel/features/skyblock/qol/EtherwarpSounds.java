@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.features.skyblock.qol;
 
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -69,8 +70,7 @@ final class EtherwarpSounds {
                 || landing.position().squaredDistanceTo(packet.getX(), packet.getY(), packet.getZ()) > 2.25) return false;
 
         landing = null;
-        client.getSoundManager().play(PositionedSoundInstance.master(sound, 1f, 2f));
-        return true;
+        return ModSounds.play(client, PositionedSoundInstance.master(sound, 1f, 2f));
     }
 
     static boolean matchesLanding(Vec3d expected, Vec3d actual) {

@@ -5,6 +5,7 @@ import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
 import com.nef.notenoughfakepixel.mixin.HandledScreenAccessor;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.SkyblockItemData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -92,7 +93,7 @@ public final class ReforgeHelper implements ClientModInitializer {
 
         Modifier modifier = modifier(handler.getSlot(ITEM_SLOT).getStack());
         if (modifier == null || !modifier.matches(target)) return false;
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.1F));
+        ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.1F));
         return true;
     }
 

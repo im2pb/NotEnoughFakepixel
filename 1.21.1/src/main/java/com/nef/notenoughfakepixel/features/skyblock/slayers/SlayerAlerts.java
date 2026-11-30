@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.features.skyblock.slayers;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.minecraft.client.MinecraftClient;
@@ -46,7 +47,7 @@ public final class SlayerAlerts implements ClientModInitializer {
 
         if (settings.slayerMinibossTitle) showTitle(client, "MINIBOSS!");
         if (settings.slayerMinibossSound) {
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1f));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1f));
         }
     }
 

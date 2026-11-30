@@ -8,6 +8,7 @@ import com.nef.notenoughfakepixel.serverdata.SkyblockData;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.utils.WorldBoxRenderer;
 import com.nef.notenoughfakepixel.variables.Slayer;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -67,7 +68,7 @@ public final class VoidgloomBeacons implements ClientModInitializer {
         beacons.put(pos.toImmutable(), Util.getMeasuringTimeMs());
         if (settings.notifyBeaconInScreen) {
             SlayerAlerts.showTitle(client, "Beacon");
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1f));
+            ModSounds.play(client, PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_PLING, 1f));
         }
     }
 

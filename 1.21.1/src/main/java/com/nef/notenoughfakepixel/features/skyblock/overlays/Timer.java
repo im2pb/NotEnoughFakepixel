@@ -7,6 +7,7 @@ import com.nef.notenoughfakepixel.config.position.OverlayLayout.Bounds;
 import com.nef.notenoughfakepixel.config.position.OverlayPositionEditor;
 import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -94,7 +95,7 @@ public abstract class Timer implements ClientModInitializer {
 
     public static void notifyPlayer(MinecraftClient client, String message, Formatting color, boolean playSound) {
         if (client.player == null) return;
-        if (playSound) client.player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
+        if (playSound) ModSounds.playAtPlayer(client, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
         client.inGameHud.setTitleTicks(2, 70, 2);
         client.inGameHud.setSubtitle(Text.empty());
         client.inGameHud.setTitle(Text.literal(message).formatted(color));
