@@ -44,11 +44,7 @@ public class PositionEditorScreen extends GuiScreen {
             Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, StatBars.BAR_H, w, StatBars.BAR_H);
 
             // Draw fully-filled fill texture tinted to the bar's colour
-            GlStateManager.color(
-                    type.color.getRed()   / 255f,
-                    type.color.getGreen() / 255f,
-                    type.color.getBlue()  / 255f,
-                    1f);
+            StatBars.setGlColor(type.fillColor());
             mc.getTextureManager().bindTexture(length.fillTexture);
             Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, StatBars.BAR_H, w, StatBars.BAR_H);
 

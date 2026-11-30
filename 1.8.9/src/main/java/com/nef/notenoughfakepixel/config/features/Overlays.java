@@ -123,6 +123,11 @@ public class Overlays {
             public int barLengthH = 2;
 
             @Expose
+            @ConfigOption(name = "Bar Color", desc = "Color of the filled part of the health bar.")
+            @ConfigEditorColour
+            public String barColor = "0:255:255:184:191";
+
+            @Expose
             public Position posHealth = new Position(100,100);
     }
 
@@ -137,6 +142,11 @@ public class Overlays {
             @ConfigOption(name = "Bar Length", desc = "How long the mana bar is")
             @ConfigEditorDropdown(values = {"Tiny","Small","Medium","Large"})
             public int barLengthM = 2;
+
+            @Expose
+            @ConfigOption(name = "Bar Color", desc = "Color of the filled part of the mana bar.")
+            @ConfigEditorColour
+            public String barColor = "0:255:173:234:255";
 
             @Expose
             public Position posMana = new Position(200,100);
@@ -155,6 +165,11 @@ public class Overlays {
             public int barLengthE = 3;
 
             @Expose
+            @ConfigOption(name = "Bar Color", desc = "Color of the filled part of the XP bar.")
+            @ConfigEditorColour
+            public String barColor = "0:255:201:241:181";
+
+            @Expose
             public Position posExp = new Position(200,200);
     }
 
@@ -171,6 +186,11 @@ public class Overlays {
             public int barLengthS = 2;
 
             @Expose
+            @ConfigOption(name = "Bar Color", desc = "Color of the filled part of the speed bar.")
+            @ConfigEditorColour
+            public String barColor = "0:255:239:243:247";
+
+            @Expose
             public Position posSpeed = new Position(300,100);
     }
 
@@ -185,6 +205,11 @@ public class Overlays {
             @ConfigOption(name = "Bar Length", desc = "How long the defence bar is")
             @ConfigEditorDropdown(values = {"Tiny","Small","Medium","Large"})
             public int barLengthD = 2;
+
+            @Expose
+            @ConfigOption(name = "Bar Color", desc = "Color of the filled part of the defense bar.")
+            @ConfigEditorColour
+            public String barColor = "0:255:222:208:255";
 
             @Expose
             public Position posDefense = new Position(300,200);

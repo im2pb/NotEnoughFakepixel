@@ -8,12 +8,15 @@ import com.nef.notenoughfakepixel.config.position.Position;
 import com.nef.notenoughfakepixel.env.registers.RegisterInstance;
 import com.nef.notenoughfakepixel.mixin.DrawContextTextureAccessor;
 import com.nef.notenoughfakepixel.serverdata.SkyblockData;
+import com.nef.notenoughfakepixel.utils.ConfigColor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.text.Text;
@@ -26,7 +29,11 @@ import java.util.Objects;
 public final class PlayerStatBars implements ClientModInitializer {
     private static final int BAR_HEIGHT = 9;
     private static final int BAR_OFFSET = 11;
+    private static final int FOREGROUND_Z = 500;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int LABEL_COLOR = 0xFFFFFCF8;
+    private static final int LABEL_OUTLINE = 0xFF151A24;
+    private static final int HEALTH_OVERFLOW = 0xFFFFD5A8;
     private static final long STALE_MS = 5_000;
     private static final Bar[] BARS = Bar.values();
 
@@ -46,7 +53,16 @@ public final class PlayerStatBars implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, next) -> clear());
-        HudRenderCallback.EVENT.register((context, ticks) -> render(MinecraftClient.getInstance(), context));
+        HudRenderCallback.EVENT.register((context, ticks) -> {
+            var client = MinecraftClient.getInstance();
+            if (!(client.currentScreen instanceof ChatScreen)) render(client, context);
+        });
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof ChatScreen) {
+                ScreenEvents.afterRender(screen).register((ignored, context, mouseX, mouseY, delta) ->
+                        render(client, context));
+            }
+        });
     }
 
     public Text actionBar(MinecraftClient client, Text message) {
@@ -81,14 +97,22 @@ public final class PlayerStatBars implements ClientModInitializer {
         long now = Util.getMeasuringTimeMs();
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
-        for (Bar bar : BARS) {
-            Options options = bar.options(overlays);
-            if (!options.enabled()) continue;
-            Value value = value(bar, now);
-            if (value != null) {
-                var bounds = layout(options.length()).bounds(options.position(), width, height);
-                draw(context, client.textRenderer, bar, options.length(), bounds, value);
+        var matrices = context.getMatrices();
+        matrices.push();
+        try {
+            matrices.translate(0, 0, FOREGROUND_Z);
+            for (Bar bar : BARS) {
+                Options options = bar.options(overlays);
+                if (!options.enabled()) continue;
+                Value value = value(bar, now);
+                if (value != null) {
+                    var bounds = layout(options.length()).bounds(options.position(), width, height);
+                    draw(context, client.textRenderer, bar, options, bounds, value);
+                }
             }
+            context.draw();
+        } finally {
+            matrices.pop();
         }
     }
 
@@ -158,7 +182,7 @@ public final class PlayerStatBars implements ClientModInitializer {
         var previews = Arrays.stream(BARS).map(bar -> {
             Options options = bar.options(overlays);
             return new OverlayPositionEditor.Preview(options.position(), layout(options.length()),
-                    (context, bounds) -> draw(context, client.textRenderer, bar, options.length(), bounds, bar.preview),
+                    (context, bounds) -> draw(context, client.textRenderer, bar, options, bounds, bar.preview),
                     position -> bar.move(overlays, position));
         }).toList();
         OverlayPositionEditor.open("Stat Bar", previews);
@@ -168,8 +192,9 @@ public final class PlayerStatBars implements ClientModInitializer {
         return new OverlayLayout(length.width + BAR_OFFSET, BAR_HEIGHT + 1, 1f, true);
     }
 
-    private static void draw(DrawContext context, TextRenderer font, Bar bar, Length length,
+    private static void draw(DrawContext context, TextRenderer font, Bar bar, Options options,
                              OverlayLayout.Bounds bounds, Value value) {
+        Length length = options.length();
         int left = bounds.x() + BAR_OFFSET;
         int top = bounds.y() + 1;
         int width = length.width;
@@ -178,16 +203,24 @@ public final class PlayerStatBars implements ClientModInitializer {
         context.draw();
         texture(context, bar.icon, bounds.x(), bounds.y(), BAR_HEIGHT, 0, BAR_HEIGHT, WHITE);
         texture(context, length.base, left, top, width, 0, width, WHITE);
-        texture(context, length.fill, left, top, width, 0, fill, bar.color);
-        texture(context, length.fill, left, top, width, fill, filledWithOverflow, 0xFFD68024);
+        texture(context, length.fill, left, top, width, 0, fill, bar.fillColor.resolve(options.color()));
+        texture(context, length.fill, left, top, width, fill, filledWithOverflow, HEALTH_OVERFLOW);
 
-        float labelScale = Math.min(1f, (width - 4f) / Math.max(1, font.getWidth(value.label())));
+        int labelWidth = font.getWidth(value.label());
+        float labelScale = Math.min(1f, (width - 4f) / Math.max(1, labelWidth));
         var matrices = context.getMatrices();
         matrices.push();
         try {
             matrices.translate(left + width / 2f, top + BAR_HEIGHT / 2f, 0);
             matrices.scale(labelScale, labelScale, 1);
-            context.drawCenteredTextWithShadow(font, value.label(), 0, -4, bar.color);
+            int textX = -(labelWidth / 2);
+            int textY = -4;
+            String label = value.label();
+            context.drawText(font, label, textX - 1, textY, LABEL_OUTLINE, false);
+            context.drawText(font, label, textX + 1, textY, LABEL_OUTLINE, false);
+            context.drawText(font, label, textX, textY - 1, LABEL_OUTLINE, false);
+            context.drawText(font, label, textX, textY + 1, LABEL_OUTLINE, false);
+            context.drawText(font, label, textX, textY, LABEL_COLOR, false);
         } finally {
             matrices.pop();
         }
@@ -202,37 +235,38 @@ public final class PlayerStatBars implements ClientModInitializer {
         if (from >= to) return;
         ((DrawContextTextureAccessor) (Object) context).nef$drawTintedTexture(texture, left + from, left + to, top,
                 top + BAR_HEIGHT, 0, from / (float) width, to / (float) width, 0, 1,
-                ((color >>> 16) & 255) / 255f, ((color >>> 8) & 255) / 255f, (color & 255) / 255f, 1f);
+                ((color >>> 16) & 255) / 255f, ((color >>> 8) & 255) / 255f, (color & 255) / 255f,
+                (color >>> 24) / 255f);
     }
 
     private enum Bar {
-        HEALTH("heart", 0xFFFF0000, new Value(0.8f, 0, "1280/1600")),
-        MANA("mana", 0xFF13E7FF, new Value(0.7f, 0, "280/400")),
-        XP("exp", 0xFFC8FF8F, new Value(0.55f, 0, "Lvl 42")),
-        SPEED("speed", WHITE, new Value(0.75f, 0, "300")),
-        DEFENSE("defense", WHITE, new Value(0.65f, 0, "650"));
+        HEALTH("heart", new Value(0.8f, 0, "1280/1600")),
+        MANA("mana", new Value(0.7f, 0, "280/400")),
+        XP("exp", new Value(0.55f, 0, "Lvl 42")),
+        SPEED("speed", new Value(0.75f, 0, "300")),
+        DEFENSE("defense", new Value(0.65f, 0, "650"));
 
         private final Identifier icon;
-        private final int color;
+        private final ConfigColor fillColor = new ConfigColor();
         private final Value preview;
 
-        Bar(String icon, int color, Value preview) {
+        Bar(String icon, Value preview) {
             this.icon = Identifier.of("notenoughfakepixel", "skyblock/stats/" + icon + ".png");
-            this.color = color;
             this.preview = preview;
         }
 
         Options options(Overlays cfg) {
             return switch (this) {
                 case HEALTH -> new Options(cfg.healthBarSettings.healthBar, Length.at(cfg.healthBarSettings.barLengthH),
-                        cfg.healthBarSettings.posHealth);
+                        cfg.healthBarSettings.posHealth, cfg.healthBarSettings.barColor);
                 case MANA -> new Options(cfg.manaBarSettings.manaBar, Length.at(cfg.manaBarSettings.barLengthM),
-                        cfg.manaBarSettings.posMana);
-                case XP -> new Options(cfg.expBarSettings.expBar, Length.at(cfg.expBarSettings.barLengthE), cfg.expBarSettings.posExp);
+                        cfg.manaBarSettings.posMana, cfg.manaBarSettings.barColor);
+                case XP -> new Options(cfg.expBarSettings.expBar, Length.at(cfg.expBarSettings.barLengthE),
+                        cfg.expBarSettings.posExp, cfg.expBarSettings.barColor);
                 case SPEED -> new Options(cfg.speedBarSettings.speedBar, Length.at(cfg.speedBarSettings.barLengthS),
-                        cfg.speedBarSettings.posSpeed);
+                        cfg.speedBarSettings.posSpeed, cfg.speedBarSettings.barColor);
                 case DEFENSE -> new Options(cfg.defenceBarSettings.defenceBar, Length.at(cfg.defenceBarSettings.barLengthD),
-                        cfg.defenceBarSettings.posDefense);
+                        cfg.defenceBarSettings.posDefense, cfg.defenceBarSettings.barColor);
             };
         }
 
@@ -267,7 +301,7 @@ public final class PlayerStatBars implements ClientModInitializer {
         }
     }
 
-    private record Options(boolean enabled, Length length, Position position) {}
+    private record Options(boolean enabled, Length length, Position position, String color) {}
     private record Sample<T>(T value, long receivedAt) {}
     record Value(float fill, float overflow, String label) {}
 }

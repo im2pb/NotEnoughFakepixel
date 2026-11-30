@@ -2,16 +2,21 @@ package com.nef.notenoughfakepixel.features.skyblock.overlays.stats;
 
 import com.nef.notenoughfakepixel.config.gui.Config;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
+import com.nef.notenoughfakepixel.utils.ColorUtils;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StringUtils;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
 import java.util.regex.Matcher;
@@ -22,6 +27,8 @@ public class StatBars {
 
     /** Height in pixels of every bar (also used as the UV sample height). */
     public static final int BAR_H = 9;
+    private static final int LABEL_COLOR = 0xFFFFFCF8;
+    private static final int LABEL_OUTLINE = 0xFF151A24;
 
     private static final Pattern HEALTH_PATTERN  = Pattern.compile("(?<health>[0-9,]+)/(?<maxHealth>[0-9,]+)❤.*");
     private static final Pattern MANA_PATTERN    = Pattern.compile("(?<mana>[0-9,]+)/(?<maxMana>[0-9,]+)✎ Mana( ?(?<overflow>-?[0-9,]+)ʬ)?.*");
@@ -37,40 +44,44 @@ public class StatBars {
     public enum BarType {
         HEALTH(
                 new ResourceLocation("notenoughfakepixel", "skyblock/stats/heart.png"),
-                new Color(255, 0,   0),
-                new Color(214, 19,  19)
+                new Color(0xFFD5A8)
         ),
         MANA(
                 new ResourceLocation("notenoughfakepixel", "skyblock/stats/mana.png"),
-                new Color(19,  231, 255),
                 null
         ),
         EXP(
                 new ResourceLocation("notenoughfakepixel", "skyblock/stats/exp.png"),
-                new Color(200, 255, 143),
                 null
         ),
         SPEED(
                 new ResourceLocation("notenoughfakepixel", "skyblock/stats/speed.png"),
-                Color.WHITE,
                 null
         ),
         DEFENCE(
                 new ResourceLocation("notenoughfakepixel", "skyblock/stats/defense.png"),
-                Color.WHITE,
                 null
         );
 
         public final ResourceLocation icon;
-        /** Primary colour for this bar. */
-        public final Color color;
         /** Overflow / absorption colour, or {@code null} if not applicable. */
         public final Color overflowColor;
 
-        BarType(ResourceLocation icon, Color color, Color overflowColor) {
+        BarType(ResourceLocation icon, Color overflowColor) {
             this.icon = icon;
-            this.color = color;
             this.overflowColor = overflowColor;
+        }
+
+        Color fillColor() {
+            String color;
+            switch (this) {
+                case HEALTH: color = Config.feature.overlays.healthBarSettings.barColor; break;
+                case MANA: color = Config.feature.overlays.manaBarSettings.barColor; break;
+                case EXP: color = Config.feature.overlays.expBarSettings.barColor; break;
+                case SPEED: color = Config.feature.overlays.speedBarSettings.barColor; break;
+                default: color = Config.feature.overlays.defenceBarSettings.barColor; break;
+            }
+            return ColorUtils.getColor(color);
         }
 
         public int getX() {
@@ -167,12 +178,32 @@ public class StatBars {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRender(RenderGameOverlayEvent.Post e) {
-        if (e.type != RenderGameOverlayEvent.ElementType.HOTBAR
-                || !Config.feature.overlays.statBars.statOverlay
-                || !STATS.isValid()) return;
+        if (e.type == RenderGameOverlayEvent.ElementType.ALL
+                && !(Minecraft.getMinecraft().currentScreen instanceof GuiChat)) {
+            renderBars();
+        }
+    }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onChatRender(GuiScreenEvent.DrawScreenEvent.Post e) {
+        if (e.gui instanceof GuiChat) renderBars();
+    }
+
+    private void renderBars() {
+        if (!Config.feature.overlays.statBars.statOverlay || !STATS.isValid()) return;
+
+        boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        GlStateManager.disableDepth();
+        try {
+            drawEnabledBars();
+        } finally {
+            if (depthEnabled) GlStateManager.enableDepth();
+        }
+    }
+
+    private void drawEnabledBars() {
         for (BarType type : BarType.values()) {
             switch (type) {
                 case HEALTH:
@@ -279,7 +310,12 @@ public class StatBars {
         String label = getLabel(type);
         FontRenderer fr = Minecraft.getMinecraft().fontRendererObj;
         float textX = x + (float) length.width / 2f - (float) fr.getStringWidth(label) / 2f;
-        fr.drawStringWithShadow(label, textX, y + 1, type.color.getRGB());
+        int textY = y + 1;
+        fr.drawString(label, textX - 1, textY, LABEL_OUTLINE, false);
+        fr.drawString(label, textX + 1, textY, LABEL_OUTLINE, false);
+        fr.drawString(label, textX, textY - 1, LABEL_OUTLINE, false);
+        fr.drawString(label, textX, textY + 1, LABEL_OUTLINE, false);
+        fr.drawString(label, textX, textY, LABEL_COLOR, false);
 
         GlStateManager.popMatrix();
     }
@@ -310,7 +346,7 @@ public class StatBars {
 
         // 2. Fill portion — tint the fill texture to the bar's colour, clip by UV
         if (fillPx > 0) {
-            setGlColor(type.color);
+            setGlColor(type.fillColor());
             mc.getTextureManager().bindTexture(length.fillTexture);
             // UV samples 0..fillPx of a barWidth-wide texture → only the left fraction shows
             Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, fillPx, BAR_H, barWidth, BAR_H);
@@ -333,8 +369,8 @@ public class StatBars {
     }
 
     /** Sets the GL colour from a {@link Color} (all channels 0–1). */
-    private static void setGlColor(Color c) {
-        GlStateManager.color(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, 1f);
+    static void setGlColor(Color c) {
+        GlStateManager.color(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, c.getAlpha() / 255f);
     }
 
     private String getLabel(BarType type) {
