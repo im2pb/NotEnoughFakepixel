@@ -245,6 +245,18 @@ public class Configuration extends io.github.notenoughupdates.moulconfig.Config 
     public SlotLocking sl = new SlotLocking();
 
     @Expose
+    @Category(name = "Inventory Search", desc = "Find items in supported inventories.")
+    public SearchBarConfig searchBar = new SearchBarConfig();
+
+    @Expose
+    @Category(name = "Item Protection", desc = "Protect individual SkyBlock items from unsafe actions.")
+    public ProtectionConfig protection = new ProtectionConfig();
+
+    @Expose
+    @Category(name = "Performance", desc = "Optional visual and rendering optimizations.")
+    public PerformanceConfig performance = new PerformanceConfig();
+
+    @Expose
     @Category(name = "Misc", desc = "Misc features.")
     public Misc misc = new Misc();
 

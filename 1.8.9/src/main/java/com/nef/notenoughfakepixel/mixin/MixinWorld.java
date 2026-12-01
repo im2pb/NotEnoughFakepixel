@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.nef.notenoughfakepixel.config.gui.Config;
 import com.nef.notenoughfakepixel.events.SpawnedParticleEvent;
+import com.nef.notenoughfakepixel.features.performance.PerformanceManager;
 import com.nef.notenoughfakepixel.features.skyblock.qol.DisableHyperionExplosions;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.world.World;
@@ -21,6 +22,10 @@ public class MixinWorld {
             int particleID, boolean p_175720_2_, double xCood, double yCoord, double zCoord,
             double xOffset, double yOffset, double zOffset, int[] p_175720_15_, CallbackInfo ci
     ) {
+        if (((World) (Object) this).isRemote && PerformanceManager.shouldSuppressParticle()) {
+            ci.cancel();
+            return;
+        }
         if (Config.feature.qol.soundTweaks.qolDisableHyperionExplosions &&
             System.currentTimeMillis() - DisableHyperionExplosions.lastClickedHyperion < 500) {
 

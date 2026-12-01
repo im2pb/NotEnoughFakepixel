@@ -3,6 +3,7 @@ package com.nef.notenoughfakepixel.mixin;
 import com.nef.notenoughfakepixel.Configuration;
 import com.nef.notenoughfakepixel.config.gui.Config;
 import com.nef.notenoughfakepixel.events.RenderEntityModelEvent;
+import com.nef.notenoughfakepixel.features.performance.PerformanceManager;
 import com.nef.notenoughfakepixel.features.skyblock.diana.Diana;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.mobs.LividDisplay;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.mobs.StarredMobDisplay;
@@ -67,7 +68,7 @@ public abstract class MixinRendererLivingEntity<T extends EntityLivingBase> {
     private void setBrightness(T entity, float partialTicks, boolean combineTextures, CallbackInfoReturnable<Boolean> cir) {
         // Pojav translates the legacy fixed function multitexture pipeline to
         // GLES The custom GL_COMBINE setup below can corrupt the lightmap
-        if (Configuration.isPojav()) return;
+        if (Configuration.isPojav() || PerformanceManager.shouldSkipCustomEntityHighlights()) return;
 
         if (shouldApplyBrightnessBoost(entity)) {
             GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);

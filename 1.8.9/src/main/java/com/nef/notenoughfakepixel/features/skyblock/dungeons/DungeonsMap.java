@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.features.skyblock.dungeons;
 
 import com.nef.notenoughfakepixel.config.gui.Config;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
+import com.nef.notenoughfakepixel.utils.KeybindHelper;
 import com.nef.notenoughfakepixel.variables.Resources;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
@@ -60,6 +61,10 @@ public class DungeonsMap {
         try {
             drawMap(data, layout);
             drawMarkers(data.mapDecorations, layout);
+            if (Config.feature.dungeons.map.alwaysShowPlayerNames
+                    || KeybindHelper.isKeyDown(Config.feature.dungeons.map.playerNamesKey)) {
+                drawPlayerNames(data.mapDecorations, layout);
+            }
         } finally {
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
@@ -202,6 +207,20 @@ public class DungeonsMap {
             tessellator.draw();
 
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
+        }
+    }
+
+    private void drawPlayerNames(Map<String, Vec4b> decorations, MapLayout layout) {
+        boolean rotate = Config.feature.dungeons.map.dungeonsRotateMap && !finalScreen;
+        float playerAngle = MathHelper.wrapAngleTo180_float(MC.thePlayer.rotationYaw);
+        for (Map.Entry<String, String> marker : DungeonMapPlayerNames.match(decorations, MC).entrySet()) {
+            Vec4b icon = decorations.get(marker.getKey());
+            String name = marker.getValue();
+            GlStateManager.pushMatrix();
+            translateMarker(layout, layout.scale, rotate, (byte) (icon.func_176110_a() == 1 ? 1 : 0),
+                    icon.func_176112_b() / 2.0 + 64, icon.func_176113_c() / 2.0 + 64, playerAngle);
+            MC.fontRendererObj.drawStringWithShadow(name, -MC.fontRendererObj.getStringWidth(name) / 2f, -12, 0xFFFFFFFF);
             GlStateManager.popMatrix();
         }
     }

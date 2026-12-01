@@ -2,10 +2,31 @@ package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
 import com.nef.notenoughfakepixel.config.position.Position;
+import com.nef.notenoughfakepixel.features.skyblock.qol.abiphone.AbiphonePanel;
 import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.input.Keyboard;
 
 public class QualityOfLife {
+
+    @Expose
+    @ConfigOption(name = "Hide Players", desc = "Hide other players while keeping NPCs and player-shaped mobs visible.")
+    @ConfigEditorBoolean
+    public boolean qolHidePlayers = false;
+
+    @Expose
+    @ConfigOption(name = "Abiphone Panel", desc = "Enable the Abiphone contact panel.")
+    @ConfigEditorBoolean
+    public boolean qolAbiphone = true;
+
+    @Expose
+    @ConfigOption(name = "Open Abiphone Panel", desc = "Key that opens the Abiphone contact panel.")
+    @ConfigEditorKeybind(defaultKey = Keyboard.KEY_NONE)
+    public int qolAbiphoneKey = Keyboard.KEY_NONE;
+
+    @Expose
+    @ConfigOption(name = "Abiphone Contacts", desc = "Separate contact names with commas.")
+    @ConfigEditorText
+    public String qolAbiphoneContacts = AbiphonePanel.DEFAULT_CONTACTS;
 
     @Expose
     @ConfigOption(name = "NEF Alerts", desc = "Create custom alerts when a message is written in chat.")

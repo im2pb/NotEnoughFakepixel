@@ -51,6 +51,7 @@ public class Config {
                 JsonObject config = new JsonParser().parse(reader).getAsJsonObject();
                 migrateDungeonsConfig(config);
                 migrateAccordionCategoryConfig(config);
+                migrateAbiphoneKey(config);
                 feature = gson.fromJson(config, Configuration.class);
             } catch (Exception exception) {
                 System.err.println("[NotEnoughFakepixel] Failed to load config " + configFile.getAbsolutePath());
@@ -63,6 +64,27 @@ public class Config {
         }
         feature.fishing.migrateLegacyOptions();
         saveMainConfig();
+    }
+
+    private static void migrateAbiphoneKey(JsonObject config) {
+        JsonElement element = config.get("qol");
+        if (element == null || !element.isJsonObject()) return;
+        JsonObject qol = element.getAsJsonObject();
+        if (qol.has("qolAbiphoneKey")) return;
+
+        File options = new File(Minecraft.getMinecraft().mcDataDir, "options.txt");
+        if (!options.isFile()) return;
+        String oldBinding = "key_Open Abiphone Vault:";
+        try (BufferedReader reader = Files.newBufferedReader(options.toPath(), StandardCharsets.UTF_8)) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (!line.startsWith(oldBinding)) continue;
+                int key = Integer.parseInt(line.substring(oldBinding.length()).trim());
+                if (key >= -100 && key < Keyboard.KEYBOARD_SIZE) qol.addProperty("qolAbiphoneKey", key);
+                return;
+            }
+        } catch (IOException | NumberFormatException ignored) {
+            // A missing or malformed vanilla binding leaves the new binding unassigned.
+        }
     }
 
     private static void migrateDungeonsConfig(JsonObject config) {

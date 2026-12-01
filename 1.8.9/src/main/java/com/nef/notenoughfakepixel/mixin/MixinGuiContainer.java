@@ -5,6 +5,8 @@ import com.nef.notenoughfakepixel.NotEnoughFakepixel;
 import com.nef.notenoughfakepixel.config.gui.Config;
 import com.nef.notenoughfakepixel.events.GuiContainerBackgroundDrawnEvent;
 import com.nef.notenoughfakepixel.events.SlotClickEvent;
+import com.nef.notenoughfakepixel.features.inventory.search.SearchBar;
+import com.nef.notenoughfakepixel.features.protection.ItemProtection;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.EnchantingSolvers;
 import com.nef.notenoughfakepixel.features.skyblock.garden.VacuumPestsBag;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
@@ -20,6 +22,7 @@ import net.minecraft.util.EnumChatFormatting;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -33,16 +36,23 @@ import java.awt.*;
 
 @Mixin(value = GuiContainer.class, priority = 500)
 public class MixinGuiContainer extends GuiScreen {
+    @Unique
+    private String nef$inventorySearchQuery;
 
     @Inject(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;color(FFFF)V", ordinal = 1))
     private void drawBackground(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
-        new GuiContainerBackgroundDrawnEvent(((GuiContainer) (Object) this), partialTicks).post();
+        GuiContainer container = (GuiContainer) (Object) this;
+        new GuiContainerBackgroundDrawnEvent(container, partialTicks).post();
+        nef$inventorySearchQuery = SearchBar.slotQuery(container);
     }
 
     @Inject(method = "drawSlot", at = @At("RETURN"))
     public void drawSlotRet(Slot slotIn, CallbackInfo ci) {
+        GuiContainer container = (GuiContainer) (Object) this;
+        SearchBar.renderUnmatchedSlot(slotIn, nef$inventorySearchQuery);
         SlotLocking.getInstance().drawSlot(slotIn);
         EnchantingSolvers.drawSlotHint(slotIn);
+        ItemProtection.renderIndicator(container, slotIn);
     }
 
     @Redirect(method = "drawSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/Slot;getStack()Lnet/minecraft/item/ItemStack;"))
@@ -85,6 +95,7 @@ public class MixinGuiContainer extends GuiScreen {
 
     @Inject(method = "drawScreen", at = @At("RETURN"))
     public void drawScreen(CallbackInfo ci) {
+        nef$inventorySearchQuery = null;
         if (theSlot != null && SlotLocking.getInstance().isSlotLocked(theSlot)) {
             SlotLocking.getInstance().setRealSlot(theSlot);
             theSlot = null;
@@ -102,8 +113,11 @@ public class MixinGuiContainer extends GuiScreen {
 
     @Inject(method = "handleMouseClick", at = @At(value = "HEAD"), cancellable = true)
     public void handleMouseClick(Slot slotIn, int slotId, int clickedButton, int clickType, CallbackInfo ci) {
-        if (slotIn == null) return;
         GuiContainer $this = (GuiContainer) (Object) this;
+        if (slotIn == null) {
+            if (ItemProtection.blocksClick($this, null, slotId, clickedButton, clickType)) ci.cancel();
+            return;
+        }
         SlotClickEvent event = new SlotClickEvent($this, slotIn, slotId, clickedButton, clickType);
         event.post();
         if (event.isCanceled()) {
