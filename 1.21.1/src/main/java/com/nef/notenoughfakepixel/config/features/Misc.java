@@ -5,9 +5,15 @@ import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSimulator;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
 public class Misc {
+    @Expose
+    @ConfigOption(name = "Chat History Limit", desc = "Maximum lines kept in the current chat history")
+    @ConfigEditorSlider(minValue = 100, maxValue = 5000, minStep = 100)
+    public int qolChatHistoryLines = 1000;
+
 
     @Expose
     @ConfigOption(name = "Scrollable Tooltips", desc = "Scroll tall item tooltips with the mouse wheel or arrow keys")

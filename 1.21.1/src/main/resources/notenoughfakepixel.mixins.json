@@ -4,6 +4,7 @@
     "compatibilityLevel": "JAVA_21",
     "client": [
         "AbstractInventoryScreenMixin",
+        "BlockEntityPerformanceMixin",
         "CameraMixin",
         "ChatHudMixin",
         "ClientPlayNetworkHandlerMixin",
@@ -15,6 +16,7 @@
         "EntityRenderDispatcherMixin",
         "FishingBobberAccessor",
         "FullBlockOutlineMixin",
+        "GameOptionsPerformanceMixin",
         "GameRendererMixin",
         "GenericContainerScreenMixin",
         "HandledScreenAccessor",
@@ -31,8 +33,10 @@
         "MinecraftClientMixin",
         "MouseMixin",
         "ParticleManagerMixin",
+        "ParticlePerformanceMixin",
         "PlayerEntityRendererMixin",
         "PlayerInventoryMixin",
+        "SimpleOptionPerformanceMixin",
         "WorldRendererMixin"
     ],
     "injectors": {

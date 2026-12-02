@@ -4,6 +4,7 @@ import com.nef.notenoughfakepixel.platform.EntityAccess;
 import com.nef.notenoughfakepixel.config.ClientConfig;
 import com.nef.notenoughfakepixel.config.features.Dungeons;
 import com.nef.notenoughfakepixel.env.registers.RegisterEvents;
+import com.nef.notenoughfakepixel.features.performance.PerformanceManager;
 import com.nef.notenoughfakepixel.utils.ConfigColor;
 import com.nef.notenoughfakepixel.utils.EntityGlow;
 import net.fabricmc.api.ClientModInitializer;
@@ -45,6 +46,9 @@ public final class DungeonMobDisplay implements ClientModInitializer {
     private final Map<Kind, ConfigColor> colors = new EnumMap<>(Kind.class);
     private Map<LivingEntity, Match> matches = Map.of();
     private ClientWorld world;
+    private Set<LivingEntity> bloodMobs = Set.of();
+    private final ConfigColor bloodColor = new ConfigColor();
+    private long nextBloodScan;
 
     @Override
     public void onInitializeClient() {
@@ -54,13 +58,20 @@ public final class DungeonMobDisplay implements ClientModInitializer {
     }
 
     private void update(MinecraftClient client) {
-        if (!DungeonContext.active() || client.world == null || client.player == null) {
+        if (PerformanceManager.skipCustomHighlights() || !DungeonContext.active() || client.world == null || client.player == null) {
             clear();
             return;
         }
 
         Dungeons settings = ClientConfig.configuration().dungeons;
         world = client.world;
+        if (!settings.mobs.bloodMobHighlight || !DungeonRunSignals.canDetectBloodMobs()) {
+            bloodMobs = Set.of();
+            nextBloodScan = 0;
+        } else if (world.getTime() >= nextBloodScan) {
+            bloodMobs = DungeonBloodMobs.find(client);
+            nextBloodScan = world.getTime() + 5;
+        }
         var found = new HashMap<LivingEntity, Match>();
         for (Entity entity : world.getEntities()) {
             if (!(entity instanceof LivingEntity mob) || mob instanceof PlayerEntity || !alive(mob)) continue;
@@ -135,6 +146,11 @@ public final class DungeonMobDisplay implements ClientModInitializer {
     }
 
     private Integer color(Entity entity) {
+        if (bloodMobs.contains(entity) && EntityAccess.world(entity) == world && DungeonRunSignals.canDetectBloodMobs()
+                && alive((LivingEntity) entity)) {
+            var settings = ClientConfig.configuration().dungeons.mobs;
+            if (settings.bloodMobHighlight) return bloodColor.resolve(settings.bloodMobHighlightColor);
+        }
         Match match = matches.get(entity);
         if (match == null || EntityAccess.world(entity) != world || !DungeonContext.active()
                 || !alive((LivingEntity) entity) || (match.label() != null && !match.label().isAlive())) return null;
@@ -191,6 +207,8 @@ public final class DungeonMobDisplay implements ClientModInitializer {
     private void clear() {
         world = null;
         matches = Map.of();
+        bloodMobs = Set.of();
+        nextBloodScan = 0;
     }
 
     private record Match(Kind kind, ArmorStandEntity label, double distance) {

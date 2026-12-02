@@ -22,6 +22,10 @@ public final class SkyblockItemData {
         return attribute(customData, "id");
     }
 
+    public static String attribute(ItemStack stack, String key) {
+        return attribute(stack.get(DataComponentTypes.CUSTOM_DATA), key);
+    }
+
     public static String modifier(ItemStack stack) {
         return attribute(stack.get(DataComponentTypes.CUSTOM_DATA), "modifier");
     }

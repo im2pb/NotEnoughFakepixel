@@ -33,6 +33,16 @@ public final class EntityAccess {
         return textures(profile.getGameProfile());
     }
 
+    public static ProfileComponent skullProfile(UUID id, String texture) {
+        var properties = new com.mojang.authlib.properties.PropertyMap(
+                com.google.common.collect.ImmutableMultimap.of("textures", new Property("textures", texture)));
+        return ProfileComponent.ofStatic(new GameProfile(id, "NEFContact", properties));
+    }
+
+    public static UUID profileId(GameProfile profile) {
+        return profile.id();
+    }
+
     public static UUID profileId(ProfileComponent profile) {
         return profile.getGameProfile().id();
     }

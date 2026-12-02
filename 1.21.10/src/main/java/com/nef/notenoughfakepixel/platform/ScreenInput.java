@@ -19,6 +19,10 @@ public final class ScreenInput {
         field.keyPressed(new KeyInput(key, scanCode, modifiers));
     }
 
+    public static void clickTextField(TextFieldWidget field, double x, double y) {
+        field.onClick(new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(0, 0)), false);
+    }
+
     public static void allowKeyPress(Screen screen, KeyFilter handler) {
         ScreenKeyboardEvents.allowKeyPress(screen).register((current, input) -> handler.handle(current, input.key(), input.scancode(), input.modifiers()));
     }

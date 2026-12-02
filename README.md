@@ -57,7 +57,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <!-- port-progress:start -->
 
-![1.21 port progress (100.0%)](https://progress-bar.xyz/100/?scale=100&width=350&progress_color=338b33) `216/216 features`
+![1.21 port progress (100.0%)](https://progress-bar.xyz/100/?scale=100&width=350&progress_color=338b33) `238/238 features`
 
 <!-- port-progress:end -->
 
@@ -92,6 +92,8 @@ See the [LICENSE](LICENSE) file for details.
 | General | Midas Staff minimal animation and sounds | X | X |
 | General | Wardrobe key shortcut | X | X |
 | General | Equipment key shortcut | X | X |
+| General | Abiphone Panel with configurable keybind | X | X |
+| General | Global Hide Players | X | X |
 | General | Hide players close to NPCs | X | X |
 | General | Show Ender Nodes | X | X |
 | General | Visual item cooldowns | X | X |
@@ -112,12 +114,20 @@ See the [LICENSE](LICENSE) file for details.
 | General | Stacking enchantment counters | X | X |
 | General | Dark Auction timer | X | X |
 | General | Dark Auction reminder | X | X |
+| Chat | Configurable chat history | X | X |
 | Chat | Disable Friend > joined messages | X | X |
 | Chat | Disable Info & Watchdog messages | X | X |
 | Chat | Disable selling ranks messages | X | X |
 | Chat | Disable zombie rare drop messages | X | X |
 | Chat | Disable server announcements | X | X |
 | Chat | Disable game invite spam | X | X |
+
+### Inventory and items
+
+| Feature | 1.8.9 | 1.21 |
+| --- | --- | --- |
+| Inventory Search Bar with empty and nonmatching slot dimming | X | X |
+| Item Protection by SkyBlock item UUID | X | X |
 
 ### Farming
 
@@ -153,6 +163,7 @@ See the [LICENSE](LICENSE) file for details.
 | General | Custom Leap GUI | X | X |
 | General | Custom Terminal GUI | X | X |
 | General | Blood ready title | X | X |
+| General | Blood Mob Highlight (boxes or outlines on Forge, colored glow on Fabric) | X | X |
 | General | Boulder Solver | X | X |
 | General | Silverfish Solver | X | X |
 | General | Wither doors highlight | X | X |
@@ -161,6 +172,9 @@ See the [LICENSE](LICENSE) file for details.
 | General | Custom S+ message | X | X |
 | General | Spirit bow tracer | X | X |
 | General | Dungeon Map | X | X |
+| General | Dungeon Map Player Names with a hold key and an always-show option | X | X |
+| General | Dungeon Personal Bests (`/pb`) | X | X |
+| General | Hide Leaping Sword cobwebs | X | X |
 | General | Three Weirdos Solver | X | X |
 | General | Auto close secret chests | X | X |
 | General | "Unable to locate sign" hidden | X | X |
@@ -340,6 +354,26 @@ See the [LICENSE](LICENSE) file for details.
 | Scrollable tooltips | X | X |
 | Terminal simulator (`/termsim`) | X | X |
 | Mod sounds toggle | X | X |
+
+### Performance
+
+| Option | 1.8.9 | 1.21 |
+| --- | --- | --- |
+| Enable Low-End Optimizations | X | X |
+| SkyBlock Only | X | X |
+| Disable Custom Entity Highlights | X | X |
+| Maximum FPS Dungeon Entity Culling (Ultra Dungeon Performance) | X | X |
+| Limit Particles | X | X |
+| Particles Per Tick | X | X |
+| Reduce Block Render Detail | X | X |
+| Cull Decorative Entities | X | X |
+| Decorative Entity Distance | X | X |
+| Reduce Block Entity Detail | X | X |
+| Block Entity Distance | X | X |
+| Disable Entity Shadows | X | X |
+| Force Fast Graphics | X | X |
+
+Ultra Dungeon Performance is off by default and can be enabled independently of Low-End Optimizations.
 
 ### 1.21 Specific features
 

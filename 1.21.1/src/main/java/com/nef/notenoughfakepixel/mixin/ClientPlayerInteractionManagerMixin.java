@@ -3,9 +3,11 @@ package com.nef.notenoughfakepixel.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.nef.notenoughfakepixel.features.protection.ItemProtection;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaBurrows;
 import com.nef.notenoughfakepixel.features.skyblock.diana.DianaContext;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.FirstDeviceSolver;
+import com.nef.notenoughfakepixel.features.skyblock.dungeons.LeapingSwordCobwebs;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SpiritLeapAnnouncements;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
@@ -55,7 +57,8 @@ abstract class ClientPlayerInteractionManagerMixin {
 
         var click = SlotLocking.INSTANCE.checkClick(syncId, slotId, button, action, player);
         if (click == null) return;
-        if (player == client.player && (SalvageProtection.blocksClick(client, syncId, click.slotId())
+        if (player == client.player && (ItemProtection.blocksClick(client, syncId, click.slotId(), click.button(), click.action())
+                || SalvageProtection.blocksClick(client, syncId, click.slotId())
                 || ReforgeHelper.blocksClick(client, syncId, click.slotId()))) return;
 
         SpiritLeapAnnouncements.INSTANCE.recordClick(client, player, syncId, click.slotId(), click.action());
@@ -99,6 +102,7 @@ abstract class ClientPlayerInteractionManagerMixin {
     private void nef$recordItemUse(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
         CombatVisuals.recordItemUse(player, hand);
         AbilityEffects.recordUse(player, hand);
+        LeapingSwordCobwebs.recordUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
         if (DianaContext.active()) {
             DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, null);
@@ -114,6 +118,7 @@ abstract class ClientPlayerInteractionManagerMixin {
         }
         CombatVisuals.recordItemUse(player, hand);
         AbilityEffects.recordUse(player, hand);
+        LeapingSwordCobwebs.recordUse(player, hand);
         TeleportCamera.INSTANCE.recordUse(player, hand);
         if (DianaContext.active()) {
             DianaBurrows.INSTANCE.useSpade(MinecraftClient.getInstance(), player.getStackInHand(hand), hand, hit.getBlockPos());

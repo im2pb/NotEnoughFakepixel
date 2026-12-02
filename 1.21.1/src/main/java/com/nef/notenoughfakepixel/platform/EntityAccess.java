@@ -33,6 +33,16 @@ public final class EntityAccess {
         return profile.properties().get("textures");
     }
 
+    public static ProfileComponent skullProfile(UUID id, String texture) {
+        var profile = new GameProfile(id, "NEFContact");
+        profile.getProperties().put("textures", new Property("textures", texture));
+        return new ProfileComponent(profile);
+    }
+
+    public static UUID profileId(GameProfile profile) {
+        return profile.getId();
+    }
+
     public static UUID profileId(ProfileComponent profile) {
         return profile.id().orElse(null);
     }

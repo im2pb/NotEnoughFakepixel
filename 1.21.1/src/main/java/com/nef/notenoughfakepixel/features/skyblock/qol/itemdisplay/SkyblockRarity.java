@@ -39,7 +39,7 @@ public enum SkyblockRarity {
         return rarity == null ? 0 : (alpha << 24) | rarity.rgb;
     }
 
-    static SkyblockRarity of(ItemStack stack) {
+    public static SkyblockRarity of(ItemStack stack) {
         var lore = stack.get(DataComponentTypes.LORE);
         if (lore != null) {
             for (Text line : lore.lines().reversed()) {

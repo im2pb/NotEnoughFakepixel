@@ -5,6 +5,8 @@ import net.minecraft.client.gui.Click;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.nef.notenoughfakepixel.features.inventory.search.SearchBar;
+import com.nef.notenoughfakepixel.features.protection.ItemProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.SalvageProtection;
 import com.nef.notenoughfakepixel.features.skyblock.dungeons.TerminalSolver;
 import com.nef.notenoughfakepixel.features.skyblock.enchanting.ExperimentationSolver;
@@ -95,7 +97,10 @@ abstract class HandledScreenMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void nef$drawSlotLocks(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo callback) {
-        SlotLocking.INSTANCE.draw(context, (HandledScreen<?>) (Object) this, mouseX, mouseY);
+        var screen = (HandledScreen<?>) (Object) this;
+        SearchBar.drawSlotDimming(context, screen);
+        ItemProtection.renderIndicators(context, screen);
+        SlotLocking.INSTANCE.draw(context, screen, mouseX, mouseY);
     }
 
     @Inject(method = "drawMouseoverTooltip", at = @At("HEAD"), cancellable = true)

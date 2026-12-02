@@ -1,6 +1,7 @@
 package com.nef.notenoughfakepixel.config.features;
 
 import com.google.gson.annotations.Expose;
+import com.nef.notenoughfakepixel.features.skyblock.qol.abiphone.AbiphonePanel;
 import com.google.gson.annotations.SerializedName;
 import com.nef.notenoughfakepixel.alerts.Alerts;
 import com.nef.notenoughfakepixel.config.position.Position;
@@ -11,6 +12,27 @@ import io.github.notenoughupdates.moulconfig.annotations.*;
 import org.lwjgl.glfw.GLFW;
 
 public class QualityOfLife {
+    @Expose
+    @ConfigOption(name = "Hide Players", desc = "Hide other players while keeping NPCs and player-shaped mobs visible")
+    @ConfigEditorBoolean
+    public boolean qolHidePlayers = false;
+
+    @Expose
+    @ConfigOption(name = "Abiphone Panel", desc = "Enable the Abiphone contact panel")
+    @ConfigEditorBoolean
+    public boolean qolAbiphone = true;
+
+    @Expose
+    @ConfigOption(name = "Open Abiphone Panel", desc = "Key that opens the Abiphone contact panel")
+    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
+    public int qolAbiphoneKey = GLFW.GLFW_KEY_UNKNOWN;
+
+    @Expose
+    public String qolAbiphoneContacts = AbiphonePanel.DEFAULT_CONTACTS;
+
+    @ConfigOption(name = "Abiphone Contacts", desc = "Edit the Abiphone contact list")
+    @ConfigEditorButton(buttonText = "Edit")
+    public transient Runnable editAbiphoneContacts = AbiphonePanel::editContacts;
 
     @ConfigOption(name = "NEF Alerts", desc = "Create custom alerts for matching chat messages.")
     @ConfigEditorButton(buttonText = "Edit")

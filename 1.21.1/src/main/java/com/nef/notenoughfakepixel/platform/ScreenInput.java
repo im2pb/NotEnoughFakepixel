@@ -19,6 +19,10 @@ public final class ScreenInput {
         field.keyPressed(key, scanCode, modifiers);
     }
 
+    public static void clickTextField(TextFieldWidget field, double x, double y) {
+        field.onClick(x, y);
+    }
+
     public static void allowKeyPress(Screen screen, KeyFilter handler) {
         ScreenKeyboardEvents.allowKeyPress(screen).register(handler::handle);
     }

@@ -89,7 +89,7 @@ public final class HidePlayersNearNpcs implements ClientModInitializer {
         return false;
     }
 
-    private static boolean isNpc(OtherClientPlayerEntity player) {
+    static boolean isNpc(OtherClientPlayerEntity player) {
         // Fakepixel spawns NPCs with random UUIDs and a yellow, bold GameProfile name.
         return player.getUuid().version() == 4 && EntityAccess.profileName(player.getGameProfile()).startsWith("§e§l");
     }

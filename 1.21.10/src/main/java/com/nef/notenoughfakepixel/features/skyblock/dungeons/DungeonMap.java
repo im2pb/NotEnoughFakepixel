@@ -49,6 +49,7 @@ public final class DungeonMap implements ClientModInitializer {
     private byte[] pixels;
     private List<MapDecoration> decorations = List.of();
     private MapDecoration localMarker;
+    private final DungeonMapLabels labels = new DungeonMapLabels();
     private boolean extraStats;
 
     private DungeonMap() {
@@ -210,9 +211,10 @@ public final class DungeonMap implements ClientModInitializer {
             float markerY = rotating ? CENTER : mapCoordinate(localMarker.z());
             drawPlayerArrow(context, markerX, markerY, rotating ? 0 : MathHelper.wrapDegrees(yaw + 180.0F));
         }
+        labels.draw(context, decorations, localMarker, rotating ? mapRotation(yaw, true, false, localMarker) : 0, rotating);
     }
 
-    private static boolean partyMarker(MapDecoration marker) {
+    static boolean partyMarker(MapDecoration marker) {
         return marker.type().equals(MapDecorationTypes.PLAYER) || marker.type().equals(MapDecorationTypes.BLUE_MARKER);
     }
 

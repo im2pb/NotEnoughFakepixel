@@ -2,6 +2,7 @@ package com.nef.notenoughfakepixel.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.nef.notenoughfakepixel.config.ClientConfig;
+import com.nef.notenoughfakepixel.features.protection.ItemProtection;
 import com.nef.notenoughfakepixel.features.skyblock.inventory.PagedMenuTracker;
 import com.nef.notenoughfakepixel.features.skyblock.slotlocking.SlotLocking;
 import com.nef.notenoughfakepixel.utils.Logger;
@@ -22,6 +23,10 @@ abstract class ClientPlayerEntityMixin {
     @Inject(method = "dropSelectedItem", at = @At("HEAD"), cancellable = true)
     private void nef$protectItemDrop(boolean entireStack, CallbackInfoReturnable<Boolean> callback) {
         var player = (ClientPlayerEntity) (Object) this;
+        if (ItemProtection.blocksDrop(player.getMainHandStack())) {
+            callback.setReturnValue(false);
+            return;
+        }
         if (SlotLocking.INSTANCE.blocksDrop(player.getInventory())) {
             callback.setReturnValue(false);
             Logger.feedbackError("Slot locking blocked the item drop.");

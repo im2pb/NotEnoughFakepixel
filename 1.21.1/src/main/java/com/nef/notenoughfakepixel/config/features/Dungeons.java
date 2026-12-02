@@ -10,9 +10,11 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
+import org.lwjgl.glfw.GLFW;
 
 public class Dungeons {
 
@@ -71,6 +73,16 @@ public class Dungeons {
 
     public static class General {
         @Expose
+        @ConfigOption(name = "Dungeon Personal Bests", desc = "Save the fastest confirmed clear for each floor. Use /pb to view a time")
+        @ConfigEditorBoolean
+        public boolean personalBest = true;
+
+        @Expose
+        @ConfigOption(name = "Hide Leaping Sword Cobwebs", desc = "Hide temporary cobweb effects from Leaping Sword and Silk-Edge Sword")
+        @ConfigEditorBoolean
+        public boolean hideLeapingSwordCobwebs = true;
+
+        @Expose
         @ConfigOption(name = "Auto Close Chests", desc = "Automatically close Secret Chest menus in dungeons")
         @ConfigEditorBoolean
         public boolean dungeonsAutoCloseChests = true;
@@ -127,6 +139,16 @@ public class Dungeons {
     }
 
     public static class MapSettings {
+        @Expose
+        @ConfigOption(name = "Map Player Names", desc = "Hold this key to show known names over dungeon map markers")
+        @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_CONTROL)
+        public int playerNamesKey = GLFW.GLFW_KEY_LEFT_CONTROL;
+
+        @Expose
+        @ConfigOption(name = "Always Show Map Player Names", desc = "Show known names without holding the key")
+        @ConfigEditorBoolean
+        public boolean alwaysShowPlayerNames = false;
+
         @Expose
         @ConfigOption(name = "Dungeons Map", desc = "Enable dungeons map.")
         @ConfigEditorBoolean
@@ -191,6 +213,16 @@ public class Dungeons {
     }
 
     public static class Mobs {
+        @Expose
+        @ConfigOption(name = "Blood Mob Highlight", desc = "Highlight mobs spawned by the Watcher in the Blood Room")
+        @ConfigEditorBoolean
+        public boolean bloodMobHighlight = true;
+
+        @Expose
+        @ConfigOption(name = "Blood Mob Highlight Color", desc = "Color of the Blood Room mob glow")
+        @ConfigEditorColour
+        public String bloodMobHighlightColor = "0:255:255:0:0";
+
         @Expose
         @ConfigOption(name = "Fel Mobs Glow", desc = "Highlight Fels with a glowing outline")
         @ConfigEditorBoolean
